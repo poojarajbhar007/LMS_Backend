@@ -20,3 +20,36 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/employees', [UserController::class, 'createEmployee']);
     Route::get('/employees', [UserController::class, 'getEmployees']);
 });
+Route::get('/view-logs', function() {
+    $logFile = storage_path('logs/laravel.log');
+    
+    if (!file_exists($logFile)) {
+        return response()->json(['error' => 'Log file not found']);
+    }
+    
+    // Get last 100 lines
+    $lines = [];
+    $file = new SplFileObject($logFile);
+    $file->seek(PHP_INT_MAX);
+    $totalLines = $file->key();
+    
+    $startLine = max(0, $totalLines - 100);
+    $file->seek($startLine);
+    
+    while (!$file->eof()) {
+        $lines[] = $file->fgets();
+    }
+    
+    // Filter for recent employee/role related logs
+    $relevantLogs = array_filter($lines, function($line) {
+        return stripos($line, 'employee') !== false || 
+               stripos($line, 'role') !== false ||
+               stripos($line, 'error') !== false ||
+               stripos($line, 'exception') !== false;
+    });
+    
+    return response()->json([
+        'recent_logs' => array_values($relevantLogs),
+        'total_lines_in_file' => $totalLines
+    ]);
+});
