@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Models\Role;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class UserController extends Controller
@@ -72,46 +73,83 @@ class UserController extends Controller
             ], 422);
         }
 
-        // ✅ Generate employee ID based on type
-        $prefixes = [
-            'full-time' => 'AL',
-            'intern' => 'INT',
-            'contractor' => 'CT',
-            'part-time' => 'PT',
-        ];
+        // ✅ Use database transaction to ensure atomicity
+        try {
+            $employee = DB::transaction(function () use ($validated) {
+                // ✅ Generate unique employee ID based on type with retry mechanism
+                $prefixes = [
+                    'full-time' => 'AL',
+                    'intern' => 'INT',
+                    'contractor' => 'CT',
+                    'part-time' => 'PT',
+                ];
 
-        $prefix = $prefixes[$validated['type']];
+                $prefix = $prefixes[$validated['type']];
+                $employeeId = null;
+                $maxAttempts = 10;
+                $attempt = 0;
 
-        $lastEmployee = User::where('type', $validated['type'])
-            ->whereNotNull('employee_id')
-            ->orderBy('employee_id', 'desc')
-            ->first();
+                // ✅ Use database transaction to prevent race conditions
+                while ($attempt < $maxAttempts && !$employeeId) {
+                    $attempt++;
+                    
+                    // Get the highest number for this employee type using a more reliable method
+                    $lastEmployee = User::where('employee_id', 'LIKE', $prefix . '%')
+                        ->where('type', $validated['type'])
+                        ->whereNotNull('employee_id')
+                        ->orderByRaw('CAST(SUBSTRING(employee_id, ' . (strlen($prefix) + 1) . ') AS UNSIGNED) DESC')
+                        ->lockForUpdate() // ✅ Lock to prevent concurrent access
+                        ->first();
 
-        $nextNumber = 1;
+                    $nextNumber = 1;
 
-        if ($lastEmployee) {
-            $lastId = $lastEmployee->employee_id;
-            $number = intval(preg_replace('/[^0-9]/', '', $lastId));
-            $nextNumber = $number + 1;
+                    if ($lastEmployee && $lastEmployee->employee_id) {
+                        // Extract numeric part more reliably
+                        $numericPart = substr($lastEmployee->employee_id, strlen($prefix));
+                        $nextNumber = intval($numericPart) + 1;
+                    }
+
+                    $candidateId = $prefix . str_pad($nextNumber, 3, '0', STR_PAD_LEFT);
+
+                    // ✅ Check if this ID already exists (double-check)
+                    $existingUser = User::where('employee_id', $candidateId)->first();
+                    
+                    if (!$existingUser) {
+                        $employeeId = $candidateId;
+                    } else {
+                        // If ID exists, increment and try again
+                        $nextNumber++;
+                    }
+                }
+
+                if (!$employeeId) {
+                    throw new \Exception('Unable to generate unique employee ID after multiple attempts.');
+                }
+
+                $validated['employee_id'] = $employeeId;
+
+                // ✅ Create user
+                $employee = User::create($validated);
+
+                // ✅ Attach 'employee' role
+                $role = Role::where('name', 'employee')->first();
+                if ($role) {
+                    $employee->roles()->attach($role->id);
+                }
+
+                return $employee;
+            });
+
+            return response()->json([
+                'message' => 'Employee created successfully.',
+                'employee' => $employee
+            ]);
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'error' => 'Failed to create employee: ' . $e->getMessage()
+            ], 500);
         }
-
-        $employeeId = $prefix . str_pad($nextNumber, 3, '0', STR_PAD_LEFT);
-
-        $validated['employee_id'] = $employeeId;
-
-        // ✅ Create user
-        $employee = User::create($validated);
-
-        // ✅ Attach 'employee' role
-        $role = Role::where('name', 'employee')->first();
-        if ($role) {
-            $employee->roles()->attach($role->id);
-        }
-
-        return response()->json([
-            'message' => 'Employee created successfully.',
-            'employee' => $employee
-        ]);
     }
 
     public function getEmployees()
