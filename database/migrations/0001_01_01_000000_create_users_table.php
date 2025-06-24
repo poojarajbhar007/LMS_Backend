@@ -11,15 +11,34 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('users', function (Blueprint $table) {
+       Schema::create('users', function (Blueprint $table) {
             $table->id();
-            $table->string('name')->nullable();
+
+            // Auth-related fields
+            $table->string('name');
             $table->string('email')->unique();
+            $table->string('google_id')->nullable()->unique();
             $table->timestamp('email_verified_at')->nullable();
-            $table->string('password')->nullable();
             $table->rememberToken();
+
+            // Additional fields
+            $table->string('employee_id')->unique(); // Required with default
+            $table->enum('status', ['active', 'inactive'])->default('active'); // Required
+            $table->string('designation'); // Required
+            $table->string('department');  // Required
+            $table->enum('type', ['full-time', 'part-time', 'contractor','intern']);
+
+
+            // Optional fields
+            $table->date('joining_date')->nullable();
+            $table->string('phone_number')->nullable();
+            $table->date('dob')->nullable();
+            $table->enum('gender', ['male', 'female', 'other'])->nullable();
+            $table->string('bloodgroup')->nullable();
+            $table->text('address')->nullable();
+            $table->string('work_location')->nullable();
+
             $table->timestamps();
-            $table->json('roles')->nullable();
         });
 
         Schema::create('password_reset_tokens', function (Blueprint $table) {
