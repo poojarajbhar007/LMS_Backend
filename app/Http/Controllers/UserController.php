@@ -15,12 +15,12 @@ class UserController extends Controller
     {
         $authUser = Auth::user();
 
-        // ✅ Allow only super-admin or admin to create employees
+        // Allow only super-admin or admin to create employees
         if (!$authUser->hasAnyRole(['super-admin', 'admin'])) {
             return response()->json(['error' => 'Unauthorized'], 403);
         }
 
-        // ✅ Validate input with custom email domain validation
+        // Validate input with custom email domain validation
         try {
             $validated = $request->validate([
                 'name' => 'required|string|max:100',
@@ -43,7 +43,7 @@ class UserController extends Controller
                 'work_location' => 'nullable|string',
             ]);
         } catch (ValidationException $e) {
-            // ✅ Check if email validation failed and provide custom error message
+            // Check if email validation failed and provide custom error message
             if (isset($e->errors()['email'])) {
                 $emailErrors = $e->errors()['email'];
                 
@@ -58,14 +58,14 @@ class UserController extends Controller
                 }
             }
             
-            // ✅ Return other validation errors as usual
+            // Return other validation errors as usual
             return response()->json([
                 'error' => 'Validation failed',
                 'errors' => $e->errors()
             ], 422);
         }
 
-        // ✅ Additional check to ensure email domain (redundant but extra safety)
+        // Additional check to ensure email domain (redundant but extra safety)
         if (!preg_match('/^[A-Za-z0-9._%+-]+@acelucid\.com$/i', $validated['email'])) {
             return response()->json([
                 'error' => 'Invalid email domain. Only @acelucid.com email addresses are allowed.',
@@ -73,10 +73,10 @@ class UserController extends Controller
             ], 422);
         }
 
-        // ✅ Use database transaction to ensure atomicity
+        // Use database transaction to ensure atomicity
         try {
             $employee = DB::transaction(function () use ($validated) {
-                // ✅ Generate unique employee ID based on type with retry mechanism
+                // Generate unique employee ID based on type with retry mechanism
                 $prefixes = [
                     'full-time' => 'AL',
                     'intern' => 'INT',
@@ -89,7 +89,7 @@ class UserController extends Controller
                 $maxAttempts = 10;
                 $attempt = 0;
 
-                // ✅ Use database transaction to prevent race conditions
+                // Use database transaction to prevent race conditions
                 while ($attempt < $maxAttempts && !$employeeId) {
                     $attempt++;
                     
@@ -98,7 +98,7 @@ class UserController extends Controller
                         ->where('type', $validated['type'])
                         ->whereNotNull('employee_id')
                         ->orderByRaw('CAST(SUBSTRING(employee_id, ' . (strlen($prefix) + 1) . ') AS UNSIGNED) DESC')
-                        ->lockForUpdate() // ✅ Lock to prevent concurrent access
+                        ->lockForUpdate() // Lock to prevent concurrent access
                         ->first();
 
                     $nextNumber = 1;
@@ -111,7 +111,7 @@ class UserController extends Controller
 
                     $candidateId = $prefix . str_pad($nextNumber, 3, '0', STR_PAD_LEFT);
 
-                    // ✅ Check if this ID already exists (double-check)
+                    // Check if this ID already exists (double-check)
                     $existingUser = User::where('employee_id', $candidateId)->first();
                     
                     if (!$existingUser) {
@@ -128,10 +128,10 @@ class UserController extends Controller
 
                 $validated['employee_id'] = $employeeId;
 
-                // ✅ Create user
+                // Create user
                 $employee = User::create($validated);
 
-                // ✅ Attach 'employee' role
+                // Attach 'employee' role
                 $role = Role::where('name', 'employee')->first();
                 if ($role) {
                     $employee->roles()->attach($role->id);

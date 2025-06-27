@@ -11,6 +11,7 @@ Route::prefix('auth')->group(function () {
     Route::get('/redirect/google', [GoogleLoginController::class, 'redirect']);
     Route::get('/callback/google', [GoogleLoginController::class, 'callback']);
     Route::post('/select-role', [RoleSelectionController::class, 'loginWithRole']);
+    Route::post('/cancel-role-selection', [RoleSelectionController::class, 'cancelRoleSelection']);
 });
 
 
