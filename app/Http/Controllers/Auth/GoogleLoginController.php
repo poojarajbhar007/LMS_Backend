@@ -17,66 +17,67 @@ class GoogleLoginController extends Controller
     }
 
     public function callback()
+{
+    $googleUser = Socialite::driver('google')->stateless()->user();
+
+    $user = User::where('email', $googleUser->getEmail())->first();
+
+    if (!$user) {
+        return redirect()->away('https://front-lms.acelucid.com/login/error?reason=not_registered');
+    }
+
+    $user->update([
+        'name' => $googleUser->getName(),
+        'google_id' => $googleUser->getId(),
+    ]);
+
+    $roles = $user->roles;
+
+    if ($roles->isEmpty()) {
+        return redirect()->away('https://front-lms.acelucid.com/login/error?reason=no_roles');
+    }
+
+    $roleNames = $roles->pluck('name')->toArray();
+
+    if ($roles->count() === 1) {
+        // ✅ One role — log in and redirect to dashboard
+        Auth::login($user);
+        $role = $roleNames[0];
+        $token = $user->createToken($role . '-token')->plainTextToken;
+
+        // Optional: encode user name if needed
+        $userName = urlencode($user->name);
+
+        return redirect()->away(
+            'https://front-lms.acelucid.com/dashboard' .
+            '?token=' . $token .
+            '&role=' . $role .
+            '&user=' . $userName
+        );
+    }
+
+    // 👥 Multiple roles — redirect to role selection page
+    $sessionToken = Str::random(60);
+    $cacheKey = 'role_selection_' . $sessionToken;
+
+    Cache::put($cacheKey, [
+        'user_id' => $user->id,
+        'email' => $user->email,
+        'available_roles' => $roleNames,
+        'roles_data' => $roles->toArray(),
+        'name' => $user->name,
+        'created_at' => now(),
+    ], now()->addMinutes(10));
+
+    return redirect()->away(
+        'https://front-lms.acelucid.com/choose-role' .
+        '?session_token=' . $sessionToken
+    );
+}
+
+    public function logout()
     {
-        $googleUser = Socialite::driver('google')->stateless()->user();
-
-        $user = User::where('email', $googleUser->getEmail())->first();
-
-        if (!$user) {
-            return response()->json(['error' => 'User not registered. Contact admin.'], 403);
-        }
-
-        $user->update([
-            'name' => $googleUser->getName(),
-            'google_id' => $googleUser->getId(),
-        ]);
-
-        // Get roles with proper relationship loading
-        $roles = $user->roles;
-
-        // If no roles assigned
-        if ($roles->isEmpty()) {
-            return response()->json(['error' => 'No roles assigned. Contact admin.'], 403);
-        }
-
-        // Extract role names for easier handling
-        $roleNames = $roles->pluck('name')->toArray();
-
-        // If only one role, login directly
-        if ($roles->count() === 1) {
-            Auth::login($user);
-
-            return response()->json([
-                'token' => $user->createToken($roleNames[0] . '-token')->plainTextToken,
-                'role' => $roleNames[0],
-                'user' => $user,
-                'status' => 'success'
-            ]);
-        }
-
-        // If multiple roles, create secure session token
-        $sessionToken = Str::random(60);
-        $cacheKey = 'role_selection_' . $sessionToken;
-        
-        Cache::put($cacheKey, [
-            'user_id' => $user->id,
-            'email' => $user->email,
-            'available_roles' => $roleNames, // Store just the names
-            'roles_data' => $roles->toArray(), // Store full data if needed
-            'created_at' => now(),
-        ], now()->addMinutes(10));
-
-        return response()->json([
-            'available_roles' => $roles->map(function ($role) {
-                return [
-                    'id' => $role->id,
-                    'name' => $role->name,
-                    'display_name' => ucfirst($role->name) // Optional: for better UI display
-                ];
-            }),
-            'session_token' => $sessionToken,
-            'message' => 'Multiple roles found. Choose one to proceed.',
-            'status' => 'role_selection_required'
-        ]);
+        Auth::logout();
+        return redirect()->away('https://front-lms.acelucid.com/login');
     }
 }
