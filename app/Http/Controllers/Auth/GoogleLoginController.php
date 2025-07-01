@@ -23,7 +23,7 @@ class GoogleLoginController extends Controller
         $user = User::where('email', $googleUser->getEmail())->first();
 
         if (!$user) {
-            return redirect()->away('https://front-lms.acelucid.com/login/error?reason=not_registered');
+            return redirect()->away('https://front-lms.acelucid.com/login?error=not_registered&message=' . urlencode('User not registered - contact admin'));
         }
 
         $user->update([
