@@ -17,63 +17,63 @@ class GoogleLoginController extends Controller
     }
 
     public function callback()
-{
-    $googleUser = Socialite::driver('google')->stateless()->user();
+    {
+        $googleUser = Socialite::driver('google')->stateless()->user();
 
-    $user = User::where('email', $googleUser->getEmail())->first();
+        $user = User::where('email', $googleUser->getEmail())->first();
 
-    if (!$user) {
-        return redirect()->away('https://front-lms.acelucid.com/login/error?reason=not_registered');
-    }
+        if (!$user) {
+            return redirect()->away('https://front-lms.acelucid.com/login/error?reason=not_registered');
+        }
 
-    $user->update([
-        'name' => $googleUser->getName(),
-        'google_id' => $googleUser->getId(),
-    ]);
+        $user->update([
+            'name' => $googleUser->getName(),
+            'google_id' => $googleUser->getId(),
+        ]);
 
-    $roles = $user->roles;
+        $roles = $user->roles;
 
-    if ($roles->isEmpty()) {
-        return redirect()->away('https://front-lms.acelucid.com/login/error?reason=no_roles');
-    }
+        if ($roles->isEmpty()) {
+            return redirect()->away('https://front-lms.acelucid.com/login?error=404&message=' . urlencode('User not found - contact admin'));
+        }
 
-    $roleNames = $roles->pluck('name')->toArray();
+        $roleNames = $roles->pluck('name')->toArray();
 
-    if ($roles->count() === 1) {
-        // ✅ One role — log in and redirect to dashboard
-        Auth::login($user);
-        $role = $roleNames[0];
-        $token = $user->createToken($role . '-token')->plainTextToken;
+        if ($roles->count() === 1) {
+            // ✅ One role — log in and redirect to dashboard
+            Auth::login($user);
+            $role = $roleNames[0];
+            $token = $user->createToken($role . '-token')->plainTextToken;
 
-        // Optional: encode user name if needed
-        $userName = urlencode($user->name);
+            // Optional: encode user name if needed
+            $userName = urlencode($user->name);
+
+            return redirect()->away(
+                'https://front-lms.acelucid.com/dashboard' .
+                '?token=' . $token .
+                '&role=' . $role .
+                '&user=' . $userName
+            );
+        }
+
+        // 👥 Multiple roles — redirect to role selection page
+        $sessionToken = Str::random(60);
+        $cacheKey = 'role_selection_' . $sessionToken;
+
+        Cache::put($cacheKey, [
+            'user_id' => $user->id,
+            'email' => $user->email,
+            'available_roles' => $roleNames,
+            'roles_data' => $roles->toArray(),
+            'name' => $user->name,
+            'created_at' => now(),
+        ], now()->addMinutes(10));
 
         return redirect()->away(
-            'https://front-lms.acelucid.com/dashboard' .
-            '?token=' . $token .
-            '&role=' . $role .
-            '&user=' . $userName
+            'https://front-lms.acelucid.com/choose-role' .
+            '?session_token=' . $sessionToken
         );
     }
-
-    // 👥 Multiple roles — redirect to role selection page
-    $sessionToken = Str::random(60);
-    $cacheKey = 'role_selection_' . $sessionToken;
-
-    Cache::put($cacheKey, [
-        'user_id' => $user->id,
-        'email' => $user->email,
-        'available_roles' => $roleNames,
-        'roles_data' => $roles->toArray(),
-        'name' => $user->name,
-        'created_at' => now(),
-    ], now()->addMinutes(10));
-
-    return redirect()->away(
-        'https://front-lms.acelucid.com/choose-role' .
-        '?session_token=' . $sessionToken
-    );
-}
 
     public function logout()
     {
