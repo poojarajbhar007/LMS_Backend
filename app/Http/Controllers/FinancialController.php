@@ -84,4 +84,23 @@ class FinancialController extends Controller
 
         return response()->json(['message' => 'Financial record deleted successfully.']);
     }
+    /**
+ * Get the authenticated user's financial details.
+ */
+public function show()
+{
+    $user = Auth::user();
+
+    $financial = $user->financial;
+
+    if (!$financial) {
+        return response()->json(['message' => 'No financial record found.'], 404);
+    }
+
+    return response()->json([
+        'message' => 'Financial record fetched successfully.',
+        'data' => $financial
+    ]);
+}
+
 }

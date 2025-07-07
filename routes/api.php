@@ -27,6 +27,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
 
 Route::middleware('auth:sanctum')->group(function () {
+    Route::get('/financials', [FinancialController::class, 'show']);
     Route::post('/financials', [FinancialController::class, 'store']);
     Route::put('/financials', [FinancialController::class, 'update']);
     Route::delete('/financials', [FinancialController::class, 'destroy']);
