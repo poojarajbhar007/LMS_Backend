@@ -168,4 +168,81 @@ class UserController extends Controller
             'employees' => $employees
         ]);
     }
+    /**
+ * Update an employee's details.
+ */
+public function updateEmployee(Request $request, $id)
+{
+    $authUser = Auth::user();
+
+    if (!$authUser->hasAnyRole(['super-admin', 'admin'])) {
+        return response()->json(['error' => 'Unauthorized'], 403);
+    }
+
+    $employee = User::find($id);
+
+    if (!$employee || !$employee->hasRole('employee')) {
+        return response()->json(['error' => 'Employee not found.'], 404);
+    }
+
+    try {
+        $validated = $request->validate([
+            'name' => 'nullable|string|max:100',
+            'email' => [
+                'nullable',
+                'email',
+                'regex:/^[A-Za-z0-9._%+-]+@acelucid\.com$/i',
+                'unique:users,email,' . $employee->id,
+            ],
+            'type' => 'nullable|in:full-time,part-time,contractor,intern',
+            'designation' => 'nullable|string',
+            'department' => 'nullable|string',
+            'status' => 'nullable|in:active,inactive',
+            'joining_date' => 'nullable|date',
+            'phone_number' => 'nullable|string|max:20',
+            'dob' => 'nullable|date',
+            'gender' => 'nullable|in:male,female,other',
+            'bloodgroup' => 'nullable|string|max:5',
+            'address' => 'nullable|string',
+            'work_location' => 'nullable|string',
+        ]);
+    } catch (ValidationException $e) {
+        return response()->json([
+            'error' => 'Validation failed',
+            'errors' => $e->errors()
+        ], 422);
+    }
+
+    $employee->update($validated);
+
+    return response()->json([
+        'message' => 'Employee updated successfully.',
+        'employee' => $employee
+    ]);
+}
+
+/**
+ * Delete an employee.
+ */
+public function deleteEmployee($id)
+{
+    $authUser = Auth::user();
+
+    if (!$authUser->hasAnyRole(['super-admin', 'admin'])) {
+        return response()->json(['error' => 'Unauthorized'], 403);
+    }
+
+    $employee = User::find($id);
+
+    if (!$employee || !$employee->hasRole('employee')) {
+        return response()->json(['error' => 'Employee not found.'], 404);
+    }
+
+    $employee->delete();
+
+    return response()->json([
+        'message' => 'Employee deleted successfully.'
+    ]);
+}
+
 }

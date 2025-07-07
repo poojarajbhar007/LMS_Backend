@@ -1,0 +1,87 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Financial;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+
+class FinancialController extends Controller
+{
+    /**
+     * Store a new financial record for the authenticated user.
+     */
+    public function store(Request $request)
+    {
+        $request->validate([
+            'aadhaar_number' => 'required|string|unique:financials,aadhaar_number',
+            'pan_number' => 'required|string|unique:financials,pan_number',
+            'account_holder_name' => 'required|string',
+            'bank_name' => 'required|string',
+            'account_number' => 'required|string|unique:financials,account_number',
+            'ifsc_code' => 'required|string',
+        ]);
+
+        $financial = Financial::create([
+            'user_id' => Auth::id(),
+            'aadhaar_number' => $request->aadhaar_number,
+            'pan_number' => $request->pan_number,
+            'account_holder_name' => $request->account_holder_name,
+            'bank_name' => $request->bank_name,
+            'account_number' => $request->account_number,
+            'ifsc_code' => $request->ifsc_code,
+        ]);
+
+        return response()->json(['message' => 'Financial details added successfully.', 'data' => $financial]);
+    }
+
+    /**
+     * Update the authenticated user's financial record.
+     */
+    public function update(Request $request)
+    {
+        $user = Auth::user();
+        $financial = $user->financial;
+
+        if (!$financial) {
+            return response()->json(['message' => 'No financial record found.'], 404);
+        }
+
+        $request->validate([
+            'aadhaar_number' => 'required|string|unique:financials,aadhaar_number,' . $financial->id,
+            'pan_number' => 'required|string|unique:financials,pan_number,' . $financial->id,
+            'account_holder_name' => 'required|string',
+            'bank_name' => 'required|string',
+            'account_number' => 'required|string|unique:financials,account_number,' . $financial->id,
+            'ifsc_code' => 'required|string',
+        ]);
+
+        $financial->update($request->only([
+            'aadhaar_number',
+            'pan_number',
+            'account_holder_name',
+            'bank_name',
+            'account_number',
+            'ifsc_code',
+        ]));
+
+        return response()->json(['message' => 'Financial details updated successfully.', 'data' => $financial]);
+    }
+
+    /**
+     * Delete the authenticated user's financial record.
+     */
+    public function destroy()
+    {
+        $user = Auth::user();
+        $financial = $user->financial;
+
+        if (!$financial) {
+            return response()->json(['message' => 'No financial record found.'], 404);
+        }
+
+        $financial->delete();
+
+        return response()->json(['message' => 'Financial record deleted successfully.']);
+    }
+}

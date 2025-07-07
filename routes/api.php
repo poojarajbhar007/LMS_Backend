@@ -6,6 +6,7 @@ use App\Http\Controllers\Auth\GoogleLoginController;
 use App\Http\Controllers\Auth\RoleSelectionController;
 use App\Http\Controllers\Api\UserReportController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\FinancialController;
 
 Route::prefix('auth')->group(function () {
     Route::get('/redirect/google', [GoogleLoginController::class, 'redirect']);
@@ -20,6 +21,15 @@ Route::post('/user-reports', [UserReportController::class, 'store']); // For use
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/employees', [UserController::class, 'createEmployee']);
     Route::get('/employees', [UserController::class, 'getEmployees']);
+    Route::put('/employees/{id}', [UserController::class, 'updateEmployee']);
+    Route::delete('/employees/{id}', [UserController::class, 'deleteEmployee']);
+});
+
+
+Route::middleware('auth:sanctum')->group(function () {
+    Route::post('/financials', [FinancialController::class, 'store']);
+    Route::put('/financials', [FinancialController::class, 'update']);
+    Route::delete('/financials', [FinancialController::class, 'destroy']);
 });
 Route::get('/view-logs', function() {
     $logFile = storage_path('logs/laravel.log');
