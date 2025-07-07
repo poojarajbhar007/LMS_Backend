@@ -41,6 +41,7 @@ class UserController extends Controller
                 'bloodgroup' => 'nullable|string|max:5',
                 'address' => 'nullable|string',
                 'work_location' => 'nullable|string',
+                'assigning_manager' => 'nullable|string',
             ]);
         } catch (ValidationException $e) {
             // Check if email validation failed and provide custom error message
@@ -205,6 +206,7 @@ public function updateEmployee(Request $request, $id)
             'bloodgroup' => 'nullable|string|max:5',
             'address' => 'nullable|string',
             'work_location' => 'nullable|string',
+            'assigning_manager'=> 'nullable|string',
         ]);
     } catch (ValidationException $e) {
         return response()->json([
