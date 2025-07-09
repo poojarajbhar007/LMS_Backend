@@ -246,5 +246,19 @@ public function deleteEmployee($id)
         'message' => 'Employee deleted successfully.'
     ]);
 }
+//get a employee data sperately 
+public function getEmployeeByEmployeeId($id)
+{
+    $employee = User::where('employee_id', $id)->first();
+ 
+    if (!$employee) {
+        return response()->json(['error' => 'Employee not found.'], 404);
+    }
+ 
+    return response()->json([
+        'message' => 'Employee retrieved successfully.',
+        'employee' => $employee
+    ]);
 
+}
 }
