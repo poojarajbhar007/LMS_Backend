@@ -23,7 +23,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/employees', [UserController::class, 'getEmployees']);
     Route::put('/employees/{id}', [UserController::class, 'updateEmployee']);
     Route::delete('/employees/{id}', [UserController::class, 'deleteEmployee']);
-    Route::get('/employees/getEmployeeByEmployeeId/{id}', [UserController::class, 'getEmployeeByEmployeeId']);
+    Route::get('/employees/getEmployeeByEmployeeId/{employeeId}', [UserController::class, 'getEmployeeByEmployeeId']);
 });
 
 

@@ -247,9 +247,9 @@ public function deleteEmployee($id)
     ]);
 }
 //get a employee data sperately 
-public function getEmployeeByEmployeeId($id)
+public function getEmployeeByEmployeeId($employeeId)
 {
-    $employee = User::where('employee_id', $id)->first();
+    $employee = User::where('employee_id', $employeeId)->first();
  
     if (!$employee) {
         return response()->json(['error' => 'Employee not found.'], 404);
