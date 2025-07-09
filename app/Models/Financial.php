@@ -9,6 +9,10 @@ class Financial extends Model
 {
     use HasFactory;
 
+    // Make sure this is set correctly
+    protected $table = 'financials';
+
+    // CRITICAL: Make sure all fields are in fillable array
     protected $fillable = [
         'user_id',
         'aadhaar_number',
@@ -19,9 +23,15 @@ class Financial extends Model
         'ifsc_code',
     ];
 
-    // Relationship: Each financial record belongs to one user
+    // Optional: Add casts if needed
+    protected $casts = [
+        'user_id' => 'integer',
+    ];
+
+    // Relationship with User
     public function user()
     {
         return $this->belongsTo(User::class);
     }
 }
+

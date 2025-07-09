@@ -55,4 +55,8 @@ class User extends Authenticatable
     {
         return $this->roles()->whereIn('name', $roles)->exists();
     }
+    public function financial()
+{
+    return $this->hasOne(Financial::class);
+}
 }
