@@ -3,17 +3,19 @@
 namespace App\Http\Controllers;
 
 use App\Models\Financial;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class FinancialController extends Controller
 {
     /**
-     * Store a new financial record for the authenticated user.
+     * Store a new financial record for the user (admin or self).
      */
     public function store(Request $request)
     {
         $request->validate([
+            'user_id' => 'required|exists:users,id',
             'aadhaar_number' => 'required|string|unique:financials,aadhaar_number',
             'pan_number' => 'required|string|unique:financials,pan_number',
             'account_holder_name' => 'required|string',
@@ -23,7 +25,7 @@ class FinancialController extends Controller
         ]);
 
         $financial = Financial::create([
-            'user_id' => Auth::id(),
+            'user_id' => $request->user_id,
             'aadhaar_number' => $request->aadhaar_number,
             'pan_number' => $request->pan_number,
             'account_holder_name' => $request->account_holder_name,
@@ -36,11 +38,15 @@ class FinancialController extends Controller
     }
 
     /**
-     * Update the authenticated user's financial record.
+     * Update financial record for a user (admin or self).
      */
     public function update(Request $request)
     {
-        $user = Auth::user();
+        $request->validate([
+            'user_id' => 'required|exists:users,id',
+        ]);
+
+        $user = User::find($request->user_id);
         $financial = $user->financial;
 
         if (!$financial) {
@@ -69,11 +75,15 @@ class FinancialController extends Controller
     }
 
     /**
-     * Delete the authenticated user's financial record.
+     * Delete financial record for a user (admin or self).
      */
-    public function destroy()
+    public function destroy(Request $request)
     {
-        $user = Auth::user();
+        $request->validate([
+            'user_id' => 'required|exists:users,id',
+        ]);
+
+        $user = User::find($request->user_id);
         $financial = $user->financial;
 
         if (!$financial) {
@@ -84,23 +94,26 @@ class FinancialController extends Controller
 
         return response()->json(['message' => 'Financial record deleted successfully.']);
     }
+
     /**
- * Get the authenticated user's financial details.
- */
-public function show()
-{
-    $user = Auth::user();
+     * Show financial record for a user (admin or self).
+     */
+    public function show(Request $request)
+    {
+        $request->validate([
+            'user_id' => 'required|exists:users,id',
+        ]);
 
-    $financial = $user->financial;
+        $user = User::find($request->user_id);
+        $financial = $user->financial;
 
-    if (!$financial) {
-        return response()->json(['message' => 'No financial record found.'], 404);
+        if (!$financial) {
+            return response()->json(['message' => 'No financial record found.'], 404);
+        }
+
+        return response()->json([
+            'message' => 'Financial record fetched successfully.',
+            'data' => $financial
+        ]);
     }
-
-    return response()->json([
-        'message' => 'Financial record fetched successfully.',
-        'data' => $financial
-    ]);
-}
-
 }
