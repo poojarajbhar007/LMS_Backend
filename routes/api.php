@@ -66,3 +66,17 @@ Route::get('/view-logs', function() {
         'total_lines_in_file' => $totalLines
     ]);
 });
+
+use App\Http\Controllers\LeaveManagementController;
+
+// Leave Policies
+Route::post('/leave-policie', [LeaveManagementController::class, 'createPolicy']);
+Route::get('/leave-policies', [LeaveManagementController::class, 'getPolicies']);
+Route::put('/leave-policie/{id}', [LeaveManagementController::class, 'updatePolicy']);
+Route::delete('/leave-policie/{id}', [LeaveManagementController::class, 'deletePolicy']);
+
+// Leave Types
+Route::post('/leave-type', [LeaveManagementController::class, 'createLeaveType']);
+Route::get('/leave-types', [LeaveManagementController::class, 'getLeaveTypes']);
+Route::put('/leave-type/{id}', [LeaveManagementController::class, 'updateLeaveType']);
+Route::delete('/leave-type/{id}', [LeaveManagementController::class, 'deleteLeaveType']);
