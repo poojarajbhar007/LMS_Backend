@@ -80,3 +80,16 @@ Route::post('/leave-type', [LeaveManagementController::class, 'createLeaveType']
 Route::get('/leave-types', [LeaveManagementController::class, 'getLeaveTypes']);
 Route::put('/leave-type/{id}', [LeaveManagementController::class, 'updateLeaveType']);
 Route::delete('/leave-type/{id}', [LeaveManagementController::class, 'deleteLeaveType']);
+
+
+
+Route::middleware('auth:sanctum')->group(function () {
+    // Request leave (any logged-in user)
+    Route::post('/leave/request', [LeaveManagementController::class, 'requestLeave']);
+
+    // Manager gets leave requests of assigned team
+    Route::get('/leave/requests', [LeaveManagementController::class, 'getLeaveRequests']);
+
+    // Manager approves a leave request
+    Route::post('/leave/approve/{leave_id}', [LeaveManagementController::class, 'approveLeave'])->middleware('role:manager');
+});
