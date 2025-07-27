@@ -1,6 +1,5 @@
 <?php
 
-
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -13,6 +12,8 @@ class CreateLeavePoliciesTable extends Migration
             $table->id();
             $table->string('policy_name');
             $table->json('config'); // All rules stored as JSON
+            $table->json('applicable_leave_types'); // Store array of leave type codes
+            $table->boolean('enabled')->default(true);
             $table->timestamps();
         });
     }
@@ -22,4 +23,3 @@ class CreateLeavePoliciesTable extends Migration
         Schema::dropIfExists('leave_policies');
     }
 }
-

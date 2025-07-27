@@ -1,38 +1,43 @@
 <?php
 
-
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class LeaveType extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes;
 
-    protected $table = 'leave_type'; 
+    protected $table = 'leave_types';
 
     protected $fillable = [
-        'leave_type_name',
-        'max_days_per_year',
-        'accrual_logic',
+        'name',
+        'description',
+        'is_paid',
+        'entitlement_amount',
+        'entitlement_unit',
+        'entitlement_frequency',
+        'code',
         'carry_forward',
         'notice_period_days',
-        'type',
-        'code',
-        'policy_id',
+        'applicable_to',
+        'is_active',
     ];
 
+    // Optionally cast your columns
     protected $casts = [
+        'is_paid' => 'boolean',
         'carry_forward' => 'boolean',
+        'is_active' => 'boolean',
+        'notice_period_days' => 'integer',
+        'entitlement_amount' => 'integer',
     ];
 
-    /**
-     * Relationship to LeavePolicy
-     */
-    public function policy()
-    {
-        return $this->belongsTo(LeavePolicy::class, 'policy_id');
-    }
+    // You might want relationship to LeavePolicy if needed in future
+    // public function leavePolicies()
+    // {
+    //     return $this->belongsToMany(LeavePolicy::class, 'leave_policy_leave_type', 'leave_type_id', 'leave_policy_id');
+    // }
 }
-

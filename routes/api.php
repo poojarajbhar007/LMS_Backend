@@ -5,8 +5,10 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\GoogleLoginController;
 use App\Http\Controllers\Auth\RoleSelectionController;
 use App\Http\Controllers\Api\UserReportController;
+use App\Http\Controllers\ApplyLeaveController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\FinancialController;
+use App\Http\Controllers\LeaveManagementController;
 
 Route::prefix('auth')->group(function () {
     Route::get('/redirect/google', [GoogleLoginController::class, 'redirect']);
@@ -67,7 +69,7 @@ Route::get('/view-logs', function() {
     ]);
 });
 
-use App\Http\Controllers\LeaveManagementController;
+
 
 // Leave Policies
 Route::post('/leave-policie', [LeaveManagementController::class, 'createPolicy']);
@@ -81,15 +83,13 @@ Route::get('/leave-types', [LeaveManagementController::class, 'getLeaveTypes']);
 Route::put('/leave-type/{id}', [LeaveManagementController::class, 'updateLeaveType']);
 Route::delete('/leave-type/{id}', [LeaveManagementController::class, 'deleteLeaveType']);
 
+// Request leave (any logged-in user)
+Route::post('/leave/request', [ApplyLeaveController::class, 'applyLeave']);
+
+// Get Requested leaves for the authenticated user
+Route::get('/leave/requests', [ApplyLeaveController::class, 'getMyLeaveRequests']);
+
+// cancel leave request
+Route::post('/leave/cancel/{leave_id}', [ApplyLeaveController::class, 'cancelLeaveRequest']);
 
 
-Route::middleware('auth:sanctum')->group(function () {
-    // Request leave (any logged-in user)
-    Route::post('/leave/request', [LeaveManagementController::class, 'requestLeave']);
-
-    // Manager gets leave requests of assigned team
-    Route::get('/leave/requests', [LeaveManagementController::class, 'getLeaveRequests']);
-
-    // Manager approves a leave request
-    Route::post('/leave/approve/{leave_id}', [LeaveManagementController::class, 'approveLeave'])->middleware('role:manager');
-});

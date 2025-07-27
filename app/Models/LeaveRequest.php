@@ -12,10 +12,16 @@ class LeaveRequest extends Model
     protected $fillable = [
         'user_id',
         'leave_type_id',
-        'start_date',
-        'end_date',
+        'dates',
         'status',
-        'reason'
+        'reason',
+        'days_requested'
+    ];
+
+    protected $casts = [
+        'start_date' => 'date',
+        'end_date' => 'date',
+        'days_requested' => 'decimal:2'
     ];
 
     // Relationship with user
