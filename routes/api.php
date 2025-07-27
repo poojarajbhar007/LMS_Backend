@@ -9,6 +9,7 @@ use App\Http\Controllers\ApplyLeaveController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\FinancialController;
 use App\Http\Controllers\LeaveManagementController;
+use App\Http\Controllers\SuperAdminController;
 
 Route::prefix('auth')->group(function () {
     Route::get('/redirect/google', [GoogleLoginController::class, 'redirect']);
@@ -16,7 +17,13 @@ Route::prefix('auth')->group(function () {
     Route::post('/select-role', [RoleSelectionController::class, 'loginWithRole']);
     Route::post('/cancel-role-selection', [RoleSelectionController::class, 'cancelRoleSelection']);
 });
+Route::middleware(['auth:sanctum'])->group(function () {
+    // Assign admin role to an employee
+    Route::post('/super-admin/assign-admin-role/{userId}', [SuperAdminController::class, 'assignAdminRole']);
 
+    // Remove admin role from an employee
+    Route::post('/super-admin/remove-admin-role/{userId}', [SuperAdminController::class, 'removeAdminRole']);
+});
 
 Route::get('/user-reports', [UserReportController::class, 'index']);  // For admin
 Route::post('/user-reports', [UserReportController::class, 'store']); // For user submission
@@ -72,13 +79,13 @@ Route::get('/view-logs', function() {
 
 
 // Leave Policies
-Route::post('/leave-policie', [LeaveManagementController::class, 'createPolicy']);
+Route::post('/leave-policies', [LeaveManagementController::class, 'createPolicy']);
 Route::get('/leave-policies', [LeaveManagementController::class, 'getPolicies']);
 Route::put('/leave-policie/{id}', [LeaveManagementController::class, 'updatePolicy']);
 Route::delete('/leave-policie/{id}', [LeaveManagementController::class, 'deletePolicy']);
 
 // Leave Types
-Route::post('/leave-type', [LeaveManagementController::class, 'createLeaveType']);
+Route::post('/leave-types', [LeaveManagementController::class, 'createLeaveType']);
 Route::get('/leave-types', [LeaveManagementController::class, 'getLeaveTypes']);
 Route::put('/leave-type/{id}', [LeaveManagementController::class, 'updateLeaveType']);
 Route::delete('/leave-type/{id}', [LeaveManagementController::class, 'deleteLeaveType']);
