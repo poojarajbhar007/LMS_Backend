@@ -10,7 +10,7 @@ class CreateLeaveRequestsTable extends Migration
         Schema::create('leave_requests', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->constrained()->onDelete('cascade'); // employee
-            $table->foreignId('leave_type_id')->constrained('leave_type')->onDelete('cascade');
+            $table->foreignId('leave_type_id')->constrained('leave_types')->onDelete('cascade');
             $table->date('start_date');
             $table->date('end_date');
             $table->enum('status', ['pending', 'approved', 'rejected', 'cancelled'])->default('pending');

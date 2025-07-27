@@ -4,7 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-class CreateLeaveTypeTable extends Migration
+class CreateLeaveTypesTable extends Migration
 {
     /**
      * Run the migrations.
@@ -22,7 +22,6 @@ class CreateLeaveTypeTable extends Migration
             $table->enum('entitlement_unit', ['days', 'weeks']); // Unit for entitlement
             $table->enum('entitlement_frequency', ['annual', 'monthly', 'one_time']); // How often reset
             $table->string('code')->unique(); // Short code e.g. 'EL', 'CL'
-            $table->integer('default_allocation')->default(0); // Default allocation for new users
             $table->boolean('carry_forward')->default(false); // Can unused days carry over?
             $table->unsignedInteger('notice_period_days')->default(0); // Minimum days notice
             $table->enum('applicable_to', ['all', 'full_time', 'part_time', 'contractor', 'intern'])->default('all'); // Who can use
