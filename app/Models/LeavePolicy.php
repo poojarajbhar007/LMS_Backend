@@ -14,10 +14,14 @@ class LeavePolicy extends Model
     protected $fillable = [
         'policy_name',
         'config',
+        'applicable_leave_types',
+        'enabled',
     ];
 
     protected $casts = [
-        'config' => 'array', // Laravel automatically decodes JSON into array
+        'config' => 'array',                     // Automatically decode/encode JSON
+        'applicable_leave_types' => 'array',     // Must be added for your use case
+        'enabled' => 'boolean',
     ];
 
     /**
