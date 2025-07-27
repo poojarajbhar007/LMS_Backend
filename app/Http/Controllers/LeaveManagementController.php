@@ -11,8 +11,7 @@ use Carbon\Carbon;
 use Carbon\CarbonPeriod;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
-use App\Services\LeavePolicyService;
-use App\Services\LeaveBalanceService;
+
 
 class LeaveManagementController extends Controller
 {
@@ -23,7 +22,7 @@ class LeaveManagementController extends Controller
             'policy_name' => 'required|string|unique:leave_policies,policy_name',
             'config' => 'required|array',
             'applicable_leave_types' => 'required|array', // Array of leave type codes
-            'applicable_leave_types.*' => 'string|exists:leave_type,code', // Each must be valid leave type code
+            'applicable_leave_types.*' => 'string|exists:leave_types,code', // Each must be valid leave type code
             'enabled' => 'boolean'
         ]);
 
