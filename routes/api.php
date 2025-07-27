@@ -10,6 +10,7 @@ use App\Http\Controllers\UserController;
 use App\Http\Controllers\FinancialController;
 use App\Http\Controllers\LeaveManagementController;
 use App\Http\Controllers\SuperAdminController;
+use Illuminate\Support\Facades\Artisan;
 
 Route::prefix('auth')->group(function () {
     Route::get('/redirect/google', [GoogleLoginController::class, 'redirect']);
@@ -76,6 +77,17 @@ Route::get('/view-logs', function() {
     ]);
 });
 
+Route::middleware('auth:sanctum')->post('/clear-cache', function () {
+    Artisan::call('cache:clear');
+    Artisan::call('config:clear');
+    Artisan::call('route:clear');
+    Artisan::call('view:clear');
+
+    return response()->json([
+        'success' => true,
+        'message' => 'Application cache cleared successfully.',
+    ]);
+});
 
 
 // Leave Policies
