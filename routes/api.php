@@ -107,6 +107,7 @@ Route::post('/leave/request', [ApplyLeaveController::class, 'applyLeave']);
 
 // Get Requested leaves for the authenticated user
 Route::get('/leave/requests', [ApplyLeaveController::class, 'getMyLeaveRequests']);
+Route::get('/leave/balance', [ApplyLeaveController::class, 'getLeaveBalance']);
 
 // cancel leave request
 Route::post('/leave/cancel/{leave_id}', [ApplyLeaveController::class, 'cancelLeaveRequest']);
