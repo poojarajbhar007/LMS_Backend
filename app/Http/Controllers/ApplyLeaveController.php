@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\Log;
 use Carbon\Carbon;
 
 class ApplyLeaveController extends Controller
@@ -192,28 +193,76 @@ class ApplyLeaveController extends Controller
      */
     public function getLeaveBalance()
 {
-    $userId = Auth::id();
+    try {
+        $userId = Auth::id();
+        
+        // Comprehensive debugging
+        Log::info("=== Leave Balance Debug Info ===");
+        Log::info("Authenticated User ID: " . ($userId ?? 'NULL'));
+        Log::info("User ID Type: " . gettype($userId));
+        
+        if (!$userId) {
+            return response()->json([
+                'success' => false,
+                'message' => 'User not authenticated'
+            ], 401);
+        }
 
-    // ✅ CORRECT - use 'leaveType' (singular, matching your accessor)
-    $leaveBalances = LeaveBalance::with('leaveType:id,name,code')
-        ->where('user_id', $userId)
-        ->get()
-        ->map(function ($balance) {
-            return [
-                'leave_type_id' => $balance->leave_type_id,
-                'leave_type_name' => $balance->leaveType->name,
-                'leave_type_code' => $balance->leaveType->code,
-                'total_allocated' => $balance->total_allocated,
-                'used' => $balance->used,
-                'remaining' => $balance->remaining
-            ];
-        });
+        // Check if user exists
+        $userExists = \App\Models\User::find($userId);
+        Log::info("User exists in users table: " . ($userExists ? 'YES' : 'NO'));
 
-    return response()->json([
-        'success' => true,
-        'data' => $leaveBalances
-    ]);
+        // Raw count check
+        $rawCount = DB::table('leave_balances')->where('user_id', $userId)->count();
+        Log::info("Raw count of leave_balances for user {$userId}: {$rawCount}");
+
+        if ($rawCount === 0) {
+            // Show what user IDs actually exist
+            $existingIds = DB::table('leave_balances')->distinct()->pluck('user_id')->take(10);
+            
+            return response()->json([
+                'success' => false,
+                'message' => 'No leave balance found for this user',
+                'debug_info' => [
+                    'requested_user_id' => $userId,
+                    'existing_user_ids_sample' => $existingIds,
+                    'total_leave_balance_records' => DB::table('leave_balances')->count()
+                ]
+            ]);
+        }
+
+        // Your existing query
+        $leaveBalances = LeaveBalance::with('leaveType:id,name,code')
+            ->where('user_id', $userId)
+            ->get()
+            ->map(function ($balance) {
+                return [
+                    'leave_type_id' => $balance->leave_type_id,
+                    'leave_type_name' => $balance->leaveType->name ?? 'Unknown',
+                    'leave_type_code' => $balance->leaveType->code ?? 'N/A',
+                    'total_allocated' => $balance->total_allocated,
+                    'used' => $balance->used,
+                    'remaining' => $balance->remaining
+                ];
+            });
+
+        return response()->json([
+            'success' => true,
+            'data' => $leaveBalances
+        ]);
+
+    } catch (\Exception $e) {
+        Log::error("Error in getLeaveBalance: " . $e->getMessage());
+        Log::error("Stack trace: " . $e->getTraceAsString());
+        
+        return response()->json([
+            'success' => false,
+            'message' => 'An error occurred while fetching leave balance',
+            'error' => $e->getMessage()
+        ], 500);
+    }
 }
+
 
 
     /**
