@@ -191,46 +191,50 @@ class ApplyLeaveController extends Controller
      * Get user's leave balances
      */
     public function getLeaveBalance()
-    {
-        $userId = Auth::id();
+{
+    $userId = Auth::id();
 
-        $leaveBalances = LeaveBalance::with('leaveType:id,name,code')
-            ->where('user_id', $userId)
-            ->get()
-            ->map(function ($balance) {
-                return [
-                    'leave_type_id' => $balance->leave_type_id,
-                    'leave_type_name' => $balance->leaveType->name,
-                    'leave_type_code' => $balance->leaveType->code,
-                    'total_allocated' => $balance->total_allocated,
-                    'used' => $balance->used,
-                    'remaining' => $balance->remaining
-                ];
-            });
+    // ✅ CORRECT - use 'leaveType' (singular, matching your accessor)
+    $leaveBalances = LeaveBalance::with('leaveType:id,name,code')
+        ->where('user_id', $userId)
+        ->get()
+        ->map(function ($balance) {
+            return [
+                'leave_type_id' => $balance->leave_type_id,
+                'leave_type_name' => $balance->leaveType->name,
+                'leave_type_code' => $balance->leaveType->code,
+                'total_allocated' => $balance->total_allocated,
+                'used' => $balance->used,
+                'remaining' => $balance->remaining
+            ];
+        });
 
-        return response()->json([
-            'success' => true,
-            'data' => $leaveBalances
-        ]);
-    }
+    return response()->json([
+        'success' => true,
+        'data' => $leaveBalances
+    ]);
+}
+
 
     /**
      * Get user's leave requests
      */
     public function getMyLeaveRequests()
-    {
-        $userId = Auth::id();
+{
+    $userId = Auth::id();
 
-        $leaveRequests = LeaveRequest::with(['leaveType:id,name,code'])
-            ->where('user_id', $userId)
-            ->orderBy('created_at', 'desc')
-            ->get();
+    // ✅ CORRECT - use 'leaveType' (singular)
+    $leaveRequests = LeaveRequest::with(['leaveType:id,name,code'])
+        ->where('user_id', $userId)
+        ->orderBy('created_at', 'desc')
+        ->get();
 
-        return response()->json([
-            'success' => true,
-            'data' => $leaveRequests
-        ]);
-    }
+    return response()->json([
+        'success' => true,
+        'data' => $leaveRequests
+    ]);
+}
+
 
     /**
      * Calculate leave days (excluding weekends)
