@@ -102,6 +102,8 @@ Route::get('/leave-types', [LeaveManagementController::class, 'getLeaveTypes']);
 Route::put('/leave-type/{id}', [LeaveManagementController::class, 'updateLeaveType']);
 Route::delete('/leave-type/{id}', [LeaveManagementController::class, 'deleteLeaveType']);
 
+
+Route::middleware('auth:sanctum')->group(function () {
 // Request leave (any logged-in user)
 Route::post('/leave/request', [ApplyLeaveController::class, 'applyLeave']);
 
@@ -111,5 +113,6 @@ Route::get('/leave/balance', [ApplyLeaveController::class, 'getLeaveBalance']);
 
 // cancel leave request
 Route::post('/leave/cancel/{leave_id}', [ApplyLeaveController::class, 'cancelLeaveRequest']);
+});
 
-
+Route::get('/debug-auth', [ApplyLeaveController::class, 'debugAuth']);
