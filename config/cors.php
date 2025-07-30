@@ -21,6 +21,7 @@ return [
 
     'allowed_origins' => [
     'http://localhost:3000',
+    'http://localhost:4200',
     'https://front-lms.acelucid.com',
 ],
 
