@@ -48,8 +48,7 @@ class RoleSelectionController extends Controller
         Auth::login($user);
         $token = $user->createToken($request->role . '-token')->plainTextToken;
 
-        // Clean up the session
-        Cache::forget($cacheKey);
+       
 
         return response()->json([
             'token' => $token,
