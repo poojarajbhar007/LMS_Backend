@@ -42,9 +42,7 @@ class GoogleLoginController extends Controller
         if ($roles->count() === 1) {
             // ✅ One role — log in and redirect to dashboard
             Auth::login($user);
-
-
-
+            
             $role = $roleNames[0];
             $token = $user->createToken($role . '-token')->plainTextToken;
 
@@ -55,11 +53,11 @@ class GoogleLoginController extends Controller
                 'https://front-lms.acelucid.com/dashboard' .
                 '?token=' . $token .
                 '&role=' . $role .
+                '&roles=' . urlencode(json_encode($roleNames)) .
                 '&user=' . $userName
             );
         }
-
-
+        
         // 👥 Multiple roles — redirect to role selection page
         $sessionToken = Str::random(60);
         $cacheKey = 'role_selection_' . $sessionToken;
@@ -73,12 +71,11 @@ class GoogleLoginController extends Controller
             'created_at' => now(),
         ], now()->addMinutes(10));
 
-         return redirect()->away(
-                'https://front-lms.acelucid.com/choose-role' .
-                'session_token==' . $sessionToken .
-                '&user=' . $user->name.
-                '&roles=' . $roles->toArray()
-            );
+        return redirect()->away(
+            'https://front-lms.acelucid.com/choose-role' .
+            '?session_token=' . $sessionToken .
+            '&roles=' . urlencode(json_encode($roleNames))
+        );
     }
 
     public function logout()
