@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Laravel\Socialite\Facades\Socialite;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 
 class GoogleLoginController extends Controller
@@ -38,14 +39,17 @@ class GoogleLoginController extends Controller
 
         $roleNames = $roles->pluck('name')->toArray();
 
-        Auth::login($user);
+        if ($roles->count() === 1) {
+            // ✅ One role — log in and redirect to dashboard
+            Auth::login($user);
 
-        $userName = urlencode($user->name);
 
-        if (count($roleNames) === 1) {
-            // ✅ Single role — redirect to dashboard
+
             $role = $roleNames[0];
             $token = $user->createToken($role . '-token')->plainTextToken;
+
+            // Optional: encode user name if needed
+            $userName = urlencode($user->name);
 
             return redirect()->away(
                 'https://front-lms.acelucid.com/dashboard' .
@@ -53,18 +57,28 @@ class GoogleLoginController extends Controller
                 '&role=' . $role .
                 '&user=' . $userName
             );
-        } else {
-            // 👥 Multiple roles — redirect to choose-role with roles + token in URL
-            $token = $user->createToken('multi-role-token')->plainTextToken;
-            $rolesParam = urlencode(json_encode($roleNames));
-
-            return redirect()->away(
-                'https://front-lms.acelucid.com/choose-role' .
-                '?token=' . $token .
-                '&user=' . $userName .
-                '&roles=' . $rolesParam
-            );
         }
+
+
+        // 👥 Multiple roles — redirect to role selection page
+        $sessionToken = Str::random(60);
+        $cacheKey = 'role_selection_' . $sessionToken;
+
+        Cache::put($cacheKey, [
+            'user_id' => $user->id,
+            'email' => $user->email,
+            'available_roles' => $roleNames,
+            'roles_data' => $roles->toArray(),
+            'name' => $user->name,
+            'created_at' => now(),
+        ], now()->addMinutes(10));
+
+         return redirect()->away(
+                'https://front-lms.acelucid.com/choose-role' .
+                'session_token==' . $sessionToken .
+                '&user=' . $user->name.
+                '&roles=' . $roles->toArray()
+            );
     }
 
     public function logout()
