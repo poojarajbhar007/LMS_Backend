@@ -11,6 +11,7 @@ use App\Http\Controllers\FinancialController;
 use App\Http\Controllers\LeaveManagementController;
 use App\Http\Controllers\SuperAdminController;
 use Illuminate\Support\Facades\Artisan;
+use App\Http\Controllers\CompanyHolidayController;
 
 Route::prefix('auth')->group(function () {
     Route::get('/redirect/google', [GoogleLoginController::class, 'redirect']);
@@ -116,3 +117,13 @@ Route::post('/leave/cancel/{leave_id}', [ApplyLeaveController::class, 'cancelLea
 });
 
 Route::get('/debug-auth', [ApplyLeaveController::class, 'debugAuth']);
+
+Route::middleware(['auth:sanctum'])->group(function () {
+Route::prefix('company-holidays')->group(function () {
+    Route::get('/', [CompanyHolidayController::class, 'index']);
+    Route::post('/', [CompanyHolidayController::class, 'store']);
+    Route::get('{id}', [CompanyHolidayController::class, 'show']);
+    Route::put('{id}', [CompanyHolidayController::class, 'update']);
+    Route::delete('{id}', [CompanyHolidayController::class, 'destroy']);
+});
+});
