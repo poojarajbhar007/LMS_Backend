@@ -20,7 +20,7 @@ Route::prefix('auth')->group(function () {
 });
 Route::middleware(['auth:sanctum'])->group(function () {
     // Assign admin role to an employee
-    Route::post('/super-admin/assign-admin-role/{userId}', [SuperAdminController::class, 'assignAdminRole']);
+    Route::post('/super-admin/assign-admin-roles', [SuperAdminController::class, 'assignAdminRole']);
 
     // Remove admin role from an employee
     Route::post('/super-admin/remove-admin-role/{userId}', [SuperAdminController::class, 'removeAdminRole']);
