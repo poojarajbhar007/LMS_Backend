@@ -63,7 +63,7 @@ class CompanyHolidayController extends Controller
         $validator = Validator::make($request->all(), [
             'name' => 'sometimes|string|max:255',
             'date' => 'sometimes|date',
-            'holiday_type' => 'sometimes|in:public,optional,restricted',
+            'holiday_type' => 'sometimes|in:public,national_days,festival,restricted,company_holiday,state_holiday',
         ]);
 
         if ($validator->fails()) {
