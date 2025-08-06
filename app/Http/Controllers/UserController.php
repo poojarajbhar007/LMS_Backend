@@ -257,4 +257,25 @@ public function getEmployeeByEmployeeId($employeeId)
     ]);
 
 }
+public function updateEmployeeStatus($id,$status)
+{
+    $authUser = Auth::user();
+ 
+    if (!$authUser->hasAnyRole(['super-admin', 'admin'])) {
+        return response()->json(['error' => 'Unauthorized'], 403);
+    }
+    $employee = User::find($id);
+ 
+    if (!$employee || !$employee->hasRole('employee')) {
+        return response()->json(['error' => 'Employee not found.'], 404);
+    }
+ 
+    $employee->status = (int)$status === 1 ? 'active' : 'inactive';
+    $employee->save();
+ 
+    return response()->json([
+        'message' => 'Employee status updated successfully.',
+        'data' => $employee
+    ]);
+}
 }

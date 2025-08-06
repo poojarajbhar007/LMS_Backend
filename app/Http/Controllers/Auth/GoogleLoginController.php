@@ -74,7 +74,7 @@ class GoogleLoginController extends Controller
         return redirect()->away(
             'https://front-lms.acelucid.com/choose-role' .
             '?session_token=' . $sessionToken .
-            '&roles=' . urlencode(json_encode($roleNames))
+            '&roles=' . urlencode(json_encode($roleNames)).'&user=' . urlencode($user->name)
         );
     }
 

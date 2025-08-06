@@ -25,6 +25,7 @@ Route::middleware(['auth:sanctum'])->group(function () {
 
     // Remove admin role from an employee
     Route::post('/super-admin/remove-admin-role/{userId}', [SuperAdminController::class, 'removeAdminRole']);
+    Route::get('/super-admin/employees', [SuperAdminController::class, 'getEmployeesByRole']);
 });
 
 Route::get('/user-reports', [UserReportController::class, 'index']);  // For admin
@@ -35,6 +36,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::put('/employees/{id}', [UserController::class, 'updateEmployee']);
     Route::delete('/employees/{id}', [UserController::class, 'deleteEmployee']);
     Route::get('/employees/getEmployeeByEmployeeId/{employeeId}', [UserController::class, 'getEmployeeByEmployeeId']);
+    Route::put('/employees/updateEmployeeStatus/{id}/status/{status}', [UserController::class, 'updateEmployeeStatus']);
 });
 
 
@@ -127,3 +129,4 @@ Route::prefix('company-holidays')->group(function () {
     Route::delete('{id}', [CompanyHolidayController::class, 'destroy']);
 });
 });
+

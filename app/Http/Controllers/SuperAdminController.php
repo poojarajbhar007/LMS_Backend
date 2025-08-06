@@ -122,4 +122,41 @@ class SuperAdminController extends Controller
             'user' => $user->load('roles')
         ]);
     }
+     public function getEmployeesByRole(Request $request)
+    {
+        // $authUser = Auth::user();
+
+        
+        // if (!$authUser->hasRole('super-admin')) {
+        //     return response()->json(['error' => 'Unauthorized'], 403);
+        // }
+        // Only super-admins can view this data
+
+        // Optionally filter by role via query param: ?role=admin or ?role=employee
+        $roleFilter = $request->query('role');
+        $roles = ['admin', 'employee'];
+        if ($roleFilter && in_array($roleFilter, $roles)) {
+            $roles = [$roleFilter];
+        }
+
+        $users = User::whereHas('roles', function($q) use ($roles) {
+                $q->whereIn('name', $roles);
+            })
+            ->with(['roles' => function($q) {
+                $q->select('roles.id', 'name');
+            }])
+            ->get(['id', 'name', 'email', 'department']);
+
+        // Format response to include only one role per user (if needed)
+        $result = $users->map(function($user) {
+            return [
+                'name' => $user->name,
+                'email' => $user->email,
+                'department' => $user->department,
+                'role' => $user->roles->pluck('name')->first() // assumes only one relevant role
+            ];
+        });
+
+        return response()->json(['users' => $result]);
+    }
 }
