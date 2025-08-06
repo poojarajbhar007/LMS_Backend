@@ -168,6 +168,7 @@ class SuperAdminController extends Controller
 
         $result = $users->map(function($user) {
             return [
+                'id' => $user->id,
                 'name' => $user->name,
                 'email' => $user->email,
                 'department' => $user->department,
