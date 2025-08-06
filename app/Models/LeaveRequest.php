@@ -12,10 +12,15 @@ class LeaveRequest extends Model
     protected $fillable = [
         'user_id',
         'leave_type_id',
-        'dates',
         'status',
         'reason',
-        'days_requested'
+        'days_requested',
+        'session_1',
+        'session_2',
+        'start_date',
+        'end_date',
+        'cc',
+        'document',
     ];
 
     protected $casts = [
@@ -29,6 +34,10 @@ class LeaveRequest extends Model
     {
         return $this->belongsTo(User::class);
     }
+    public function assigningManager()
+{
+    return $this->belongsTo(User::class, 'assigning_manager', 'employee_id');
+}
 
     // Relationship with leave type
     public function leaveType()

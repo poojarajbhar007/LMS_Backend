@@ -12,7 +12,9 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Carbon\Carbon;
-
+use Illuminate\Validation\Rule;
+use App\Models\User;
+use Illuminate\Support\Facades\Mail;
 
 class ApplyLeaveController extends Controller
 {
@@ -26,6 +28,13 @@ class ApplyLeaveController extends Controller
             'start_date' => 'required|date|after_or_equal:today',
             'end_date' => 'required|date|after_or_equal:start_date',
             'reason' => 'required|string|max:500',
+            'days_requested' => 'required|numeric|min:1',
+            'document' => 'nullable|file|mimes:pdf|max:2048',
+            'session_1' => ['nullable', Rule::in(['first_half', 'second_half'])],
+            'session_2' => ['nullable', Rule::in(['first_half', 'second_half'])],
+            'cc' => 'nullable|array',
+            'cc.*' => 'exists:users,employee_id', 
+            'assigning_manager' => 'nullable|exists:users,id', 
         ]);
 
 
@@ -46,6 +55,7 @@ class ApplyLeaveController extends Controller
             $leaveTypeId = $request->leave_type_id;
             $startDate = Carbon::parse($request->start_date);
             $endDate = Carbon::parse($request->end_date);
+            $leaveDays = $request->days_requested; // Use frontend value
 
 
             $leaveType = LeaveType::where('id', $leaveTypeId)
@@ -68,9 +78,6 @@ class ApplyLeaveController extends Controller
                     'message' => "Leave must be applied at least {$leaveType->notice_period_days} days in advance"
                 ], 400);
             }
-
-
-            $leaveDays = $this->calculateLeaveDays($startDate, $endDate);
 
 
             $leaveBalance = LeaveBalance::where('user_id', $userId)
@@ -115,6 +122,11 @@ class ApplyLeaveController extends Controller
             }
 
 
+            // Fetch assigning_manager from users table
+            $user =User::find($userId);
+            $assigningManager = $user->assigning_manager ?? null;
+
+
             $leaveRequest = LeaveRequest::create([
                 'user_id' => $userId,
                 'leave_type_id' => $leaveTypeId,
@@ -122,18 +134,37 @@ class ApplyLeaveController extends Controller
                 'end_date' => $endDate,
                 'reason' => $request->reason,
                 'status' => 'pending',
-                'days_requested' => $leaveDays,
+                'days_requested' => $leaveDays, // Use frontend value
+                'session_1' => $request->session_1 ?? null,
+                'session_2' => $request->session_2 ?? null,
+                'cc' => $request->cc ? json_encode($request->cc) : null,
+                'document' => $request->document ?? null,
+                'assigning_manager' => $assigningManager, // Set automatically
             ]);
 
 
-            // Deduct leave balance using model method
             $leaveBalance->deduct($leaveDays);
 
 
             DB::commit();
 
 
-            $leaveRequest->load(['user:id,name,email', 'leaveType:id,name']);
+            $leaveRequest->load(['user:id,name,email', 'leaveType:id,name', 'assigningManager:id,employee_id,name,email']);
+
+
+            if ($request->cc && is_array($request->cc)) {
+                $ccEmails = User::whereIn('employee_id', $request->cc)->pluck('email')->toArray();
+
+                foreach ($ccEmails as $email) {
+                    Mail::raw(
+                        "{$user->name} is on leave from {$startDate->toDateString()} to {$endDate->toDateString()}",
+                        function ($message) use ($email) {
+                            $message->to($email)
+                                    ->subject('Team Member On Leave');
+                        }
+                    );
+                }
+            }
 
 
             return response()->json([
@@ -268,25 +299,4 @@ class ApplyLeaveController extends Controller
     ]);
 }
 
-
-
-    /**
-     * Calculate leave days (excluding weekends)
-     */
-    private function calculateLeaveDays($startDate, $endDate)
-    {
-        $days = 0;
-        $current = $startDate->copy();
-
-
-        while ($current->lte($endDate)) {
-            if (!in_array($current->dayOfWeek, [0, 6])) {
-                $days++;
-            }
-            $current->addDay();
-        }
-
-
-        return $days;
-    }
 }

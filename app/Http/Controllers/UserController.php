@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use Illuminate\Validation\Rule;
 
 class UserController extends Controller
 {
@@ -41,7 +42,21 @@ class UserController extends Controller
             'bloodgroup' => 'nullable|string|max:5',
             'address' => 'nullable|string',
             'work_location' => 'nullable|string',
-            'assigning_manager' => 'nullable|string',
+            'assigning_manager' => [
+        'nullable',
+        'string',
+        Rule::exists('users', 'employee_id')->where(function ($query) {
+            $query->whereHas('roles', function ($q) {
+                $q->where('name', 'employee');
+            });
+        }),
+        function ($attribute, $value, $fail) use ($request) {
+            // Prevent assigning self as manager
+            if ($value && isset($request['employee_id']) && $value === $request['employee_id']) {
+                $fail('An employee cannot be their own manager.');
+            }
+        }
+    ],
         ]);
     } catch (ValidationException $e) {
         if (isset($e->errors()['email'])) {
@@ -202,7 +217,22 @@ public function updateEmployee(Request $request, $id)
             'bloodgroup' => 'nullable|string|max:5',
             'address' => 'nullable|string',
             'work_location' => 'nullable|string',
-            'assigning_manager'=> 'nullable|string',
+            'assigning_manager' => [
+        'nullable',
+        'string',
+        Rule::exists('users', 'employee_id')->where(function ($query) {
+            $query->whereHas('roles', function ($q) {
+                $q->where('name', 'employee');
+            });
+        }),
+        function ($attribute, $value, $fail) use ($request) {
+            // Prevent assigning self as manager
+            if ($value && isset($request['employee_id']) && $value === $request['employee_id']) {
+                $fail('An employee cannot be their own manager.');
+            }
+        }
+    ],
+
         ]);
     } catch (ValidationException $e) {
         return response()->json([

@@ -15,6 +15,12 @@ class CreateLeaveRequestsTable extends Migration
             $table->date('end_date');
             $table->enum('status', ['pending', 'approved', 'rejected', 'cancelled'])->default('pending');
             $table->text('reason')->nullable();
+            $table->decimal('days_requested');
+            $table->string('session_1')->nullable(); // morning or afternoon
+            $table->string('session_2')->nullable(); // morning or afternoon
+            $table->string('cc')->nullable(); // carbon copy email addresses
+            $table->string('document')->nullable(); // path to any supporting document 
+            $table->string('assigning_manager')->nullable(); // manager who approves the leave
             $table->timestamps();
         });
     }
