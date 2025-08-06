@@ -45,11 +45,18 @@ class UserController extends Controller
             'assigning_manager' => [
         'nullable',
         'string',
-        Rule::exists('users', 'employee_id')->where(function ($query) {
-            $query->whereHas('roles', function ($q) {
-                $q->where('name', 'employee');
-            });
-        }),
+        Rule::exists('users', 'employee_id'),
+        function ($attribute, $value, $fail) {
+            if ($value) {
+                $manager =User::where('employee_id', $value)
+                    ->whereHas('roles', function ($q) {
+                        $q->where('name', 'employee');
+                    })->first();
+                if (!$manager) {
+                    $fail('The assigning manager must be a valid employee.');
+                }
+            }
+        },
         function ($attribute, $value, $fail) use ($request) {
             // Prevent assigning self as manager
             if ($value && isset($request['employee_id']) && $value === $request['employee_id']) {
@@ -220,11 +227,18 @@ public function updateEmployee(Request $request, $id)
             'assigning_manager' => [
         'nullable',
         'string',
-        Rule::exists('users', 'employee_id')->where(function ($query) {
-            $query->whereHas('roles', function ($q) {
-                $q->where('name', 'employee');
-            });
-        }),
+        Rule::exists('users', 'employee_id'),
+        function ($attribute, $value, $fail) {
+            if ($value) {
+                $manager = \App\Models\User::where('employee_id', $value)
+                    ->whereHas('roles', function ($q) {
+                        $q->where('name', 'employee');
+                    })->first();
+                if (!$manager) {
+                    $fail('The assigning manager must be a valid employee.');
+                }
+            }
+        },
         function ($attribute, $value, $fail) use ($request) {
             // Prevent assigning self as manager
             if ($value && isset($request['employee_id']) && $value === $request['employee_id']) {
