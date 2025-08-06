@@ -124,36 +124,54 @@ class SuperAdminController extends Controller
     }
      public function getEmployeesByRole(Request $request)
     {
-        // $authUser = Auth::user();
+        $authUser = Auth::user();
 
-        
-        // if (!$authUser->hasRole('super-admin')) {
-        //     return response()->json(['error' => 'Unauthorized'], 403);
-        // }
         // Only super-admins can view this data
-
-        // Optionally filter by role via query param: ?role=admin or ?role=employee
-        $roleFilter = $request->query('role');
-        $roles = ['admin', 'employee'];
-        if ($roleFilter && in_array($roleFilter, $roles)) {
-            $roles = [$roleFilter];
+        if (!$authUser->hasRole('super-admin')) {
+            return response()->json(['error' => 'Unauthorized'], 403);
         }
 
-        $users = User::whereHas('roles', function($q) use ($roles) {
-                $q->whereIn('name', $roles);
-            })
-            ->with(['roles' => function($q) {
-                $q->select('roles.id', 'name');
-            }])
-            ->get(['id', 'name', 'email', 'department']);
+        $roleFilter = $request->query('role');
+        $roles = ['admin', 'employee'];
 
-        // Format response to include only one role per user (if needed)
+        if ($roleFilter === 'employee') {
+            // Only users who have ONLY the employee role (not admin or super-admin)
+            $users = User::whereHas('roles', function($q) {
+                    $q->where('name', 'employee');
+                })
+                ->whereDoesntHave('roles', function($q) {
+                    $q->whereIn('name', ['admin', 'super-admin']);
+                })
+                ->with(['roles' => function($q) {
+                    $q->select('roles.id', 'name');
+                }])
+                ->get(['id', 'name', 'email', 'department']);
+        } elseif ($roleFilter === 'admin') {
+            // Users who have admin role
+            $users = User::whereHas('roles', function($q) {
+                    $q->where('name', 'admin');
+                })
+                ->with(['roles' => function($q) {
+                    $q->select('roles.id', 'name');
+                }])
+                ->get(['id', 'name', 'email', 'department']);
+        } else {
+            // All users with admin or employee role
+            $users = User::whereHas('roles', function($q) use ($roles) {
+                    $q->whereIn('name', $roles);
+                })
+                ->with(['roles' => function($q) {
+                    $q->select('roles.id', 'name');
+                }])
+                ->get(['id', 'name', 'email', 'department']);
+        }
+
         $result = $users->map(function($user) {
             return [
                 'name' => $user->name,
                 'email' => $user->email,
                 'department' => $user->department,
-                'role' => $user->roles->pluck('name')->first() // assumes only one relevant role
+                'role' => $user->roles->pluck('name')->first()
             ];
         });
 
