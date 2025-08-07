@@ -35,28 +35,34 @@ class SuperAdminController extends Controller
         return response()->json(['error' => 'Admin role not found.'], 500);
     }
 
-    $assignedUsers = [];
-    $skippedUsers = [];
+    $assignedNames = [];
+    $skippedNames = [];
 
     foreach ($request->user_ids as $userId) {
         $user = User::find($userId);
 
         // Skip if not employee
         if (!$user || !$user->hasRole('employee')) {
-            $skippedUsers[] = $userId;
+            $skippedNames[] = $user ? $user->name : "ID:$userId";
             continue;
         }
 
         if (!$user->hasRole('admin')) {
             $user->roles()->attach($adminRole->id);
-            $assignedUsers[] = $user->load('roles');
+            $assignedNames[] = $user->name;
         }
     }
 
+    $message = '';
+    if ($assignedNames) {
+        $message .= 'Admin role is assigned to ' . implode(', ', $assignedNames) . '. ';
+    }
+    if ($skippedNames) {
+        $message .= 'Unable to assign admin role to: ' . implode(', ', $skippedNames) . '. Please try again.';
+    }
+
     return response()->json([
-        'message' => 'Admin role assignment completed.',
-        'assigned_users' => $assignedUsers,
-        'skipped_users' => $skippedUsers
+        'message' => trim($message)
     ]);
 }
 
@@ -106,20 +112,19 @@ class SuperAdminController extends Controller
         $user = User::find($userId);
 
         if (!$user || !$user->hasRole('employee')) {
-            return response()->json(['error' => 'Employee not found or invalid.'], 404);
+            return response()->json(['message' => "Unable to remove admin role from: " . ($user ? $user->name : "ID:$userId") . ". Please try again."]);
         }
 
         $adminRole = Role::where('name', 'admin')->first();
 
         if (!$adminRole) {
-            return response()->json(['error' => 'Admin role not found.'], 500);
+            return response()->json(['message' => 'Admin role not found.'], 500);
         }
 
         $user->roles()->detach($adminRole->id);
 
         return response()->json([
-            'message' => 'Admin role removed successfully.',
-            'user' => $user->load('roles')
+            'message' => 'Admin role removed from ' . $user->name . '.'
         ]);
     }
      public function getEmployeesByRole(Request $request)
