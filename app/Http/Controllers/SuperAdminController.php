@@ -37,6 +37,7 @@ class SuperAdminController extends Controller
 
     $assignedNames = [];
     $skippedNames = [];
+    $alreadyAdminNames = [];
 
     foreach ($request->user_ids as $userId) {
         $user = User::find($userId);
@@ -47,15 +48,21 @@ class SuperAdminController extends Controller
             continue;
         }
 
-        if (!$user->hasRole('admin')) {
-            $user->roles()->attach($adminRole->id);
-            $assignedNames[] = $user->name;
+        if ($user->hasRole('admin')) {
+            $alreadyAdminNames[] = $user->name;
+            continue;
         }
+
+        $user->roles()->attach($adminRole->id);
+        $assignedNames[] = $user->name;
     }
 
     $message = '';
     if ($assignedNames) {
         $message .= 'Admin role is assigned to ' . implode(', ', $assignedNames) . '. ';
+    }
+    if ($alreadyAdminNames) {
+        $message .= implode(', ', $alreadyAdminNames) . ' already have admin role. ';
     }
     if ($skippedNames) {
         $message .= 'Unable to assign admin role to: ' . implode(', ', $skippedNames) . '. Please try again.';
