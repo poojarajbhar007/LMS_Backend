@@ -40,22 +40,31 @@ class GoogleLoginController extends Controller
         $roleNames = $roles->pluck('name')->toArray();
 
         if ($roles->count() === 1) {
-            // ✅ One role — log in and redirect to dashboard
             Auth::login($user);
-            
+
             $role = $roleNames[0];
             $token = $user->createToken($role . '-token')->plainTextToken;
-
-            // Optional: encode user name if needed
             $userName = urlencode($user->name);
 
-            return redirect()->away(
-                'https://front-lms.acelucid.com/dashboard' .
-                '?token=' . $token .
-                '&role=' . $role .
-                '&roles=' . urlencode(json_encode($roleNames)) .
-                '&user=' . $userName
-            );
+            // Redirect based on role
+            if ($role === 'employee') {
+                return redirect()->away(
+                    'https://front-lms.acelucid.com/employee-dashboard' .
+                    '?token=' . $token .
+                    '&role=' . $role .
+                    '&roles=' . urlencode(json_encode($roleNames)) .
+                    '&user=' . $userName
+                );
+            } else {
+                // Default to admin dashboard for other roles
+                return redirect()->away(
+                    'https://front-lms.acelucid.com/dashboard' .
+                    '?token=' . $token .
+                    '&role=' . $role .
+                    '&roles=' . urlencode(json_encode($roleNames)) .
+                    '&user=' . $userName
+                );
+            }
         }
         
         // 👥 Multiple roles — redirect to role selection page
