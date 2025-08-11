@@ -98,29 +98,35 @@ class LeaveManagementController extends Controller
     // Methods for Leave Types --> CRUD
     public function createLeaveType(Request $request)
     {
-    $validated = $request->validate([
-        'name' => 'required|string|unique:leave_types,name',
-        'description' => 'nullable|string',
-        'is_paid' => 'required|boolean',
-        'entitlement_amount' => 'required|integer|min:0',
-        'entitlement_unit' => 'required|in:days,weeks',
-        'entitlement_frequency' => 'required|in:annual,monthly,one_time',
-        'code' => 'required|string|unique:leave_types,code',
-        'carry_forward' => 'required|boolean',
-        'notice_period_days' => 'required|integer|min:0',
-        'applicable_to' => 'required|in:all,full_time,part_time,contractor,intern',
-        'is_active' => 'boolean'
-    ]);
+        $validated = $request->validate([
+            'name' => 'required|string|unique:leave_types,name',
+            'description' => 'nullable|string',
+            'is_paid' => 'required|boolean',
+            'entitlement_amount' => 'required|numeric|min:0',
+            'entitlement_unit' => 'required|in:days,weeks',
+            'entitlement_frequency' => 'required|in:monthly,annual,bi-annual,one-time',
+            'code' => 'required|string|unique:leave_types,code',
+            'carry_forward' => 'required|boolean',
+            'notice_period_days' => 'required|integer|min:0',
+            'is_active' => 'required|boolean',
 
-    // Default is_active to true if not set
-    if (!isset($validated['is_active'])) {
-        $validated['is_active'] = true;
+            // Accrual & Eligibility
+            'accrual_amount' => 'nullable|numeric|min:0',
+            'accrual_period' => 'nullable|integer|min:0',
+            'min_service_months' => 'nullable|integer|min:0',
+            'gender_eligibility' => 'required|in:all,male,female',
+            'applicable_to' => 'required|in:full_time,part_time,contractor',
+
+            // Carry Forward & Encashment
+            'carry_forward_limit' => 'nullable|integer|min:0|required_if:carry_forward,true',
+            'encashment_allowed' => 'required|boolean',
+            'encashment_leave_days' => 'nullable|integer|min:0|required_if:encashment_allowed,true',
+        ]);
+
+        $leaveType = LeaveType::create($validated);
+
+        return response()->json(['message' => 'Leave type created successfully', 'data' => $leaveType], 201);
     }
-
-    $leaveType = LeaveType::create($validated);
-
-    return response()->json(['message' => 'Leave type created successfully', 'data' => $leaveType], 201);
-  }
 
     public function getLeaveTypes()
     {
@@ -151,14 +157,25 @@ class LeaveManagementController extends Controller
             'name' => "required|string|unique:leave_types,name,$id",
             'description' => 'nullable|string',
             'is_paid' => 'required|boolean',
-            'entitlement_amount' => 'required|integer|min:0',
+            'entitlement_amount' => 'required|numeric|min:0',
             'entitlement_unit' => 'required|in:days,weeks',
-            'entitlement_frequency' => 'required|in:annual,monthly,one_time',
+            'entitlement_frequency' => 'required|in:monthly,annual,bi-annual,one-time',
             'code' => "required|string|unique:leave_types,code,$id",
             'carry_forward' => 'required|boolean',
             'notice_period_days' => 'required|integer|min:0',
-            'applicable_to' => 'required|in:all,full_time,part_time,contractor,intern',
-            'is_active' => 'boolean'
+            'is_active' => 'boolean',
+
+            // Accrual & Eligibility
+            'accrual_amount' => 'nullable|numeric|min:0',
+            'accrual_period' => 'nullable|integer|min:0',
+            'min_service_months' => 'nullable|integer|min:0',
+            'gender_eligibility' => 'required|in:all,male,female',
+            'applicable_to' => 'required|in:full_time,part_time,contractor',
+
+            // Carry Forward & Encashment
+            'carry_forward_limit' => 'nullable|integer|min:0|required_if:carry_forward,true',
+            'encashment_allowed' => 'required|boolean',
+            'encashment_leave_days' => 'nullable|integer|min:0|required_if:encashment_allowed,true',
         ]);
 
         $leaveType->update($validated);
@@ -204,17 +221,21 @@ class LeaveManagementController extends Controller
         $manager = Auth::user();
 
         $request->validate([
-            'status' => 'required|in:approved,rejected'
+            'status' => 'required|in:approved,rejected',
+            'manager_comment' => 'nullable|string'
         ]);
 
         $leave = LeaveRequest::findOrFail($id);
 
         // Check if the manager is authorized to update this
-        if ($leave->user->assigning_manager !== $manager->id) {
+        if ($leave->user->assigning_manager != $manager->employee_id) {
             return response()->json(['error' => 'Unauthorized'], 403);
         }
 
         $leave->status = $request->status;
+        if ($request->has('manager_comment')) {
+            $leave->manager_comment = $request->manager_comment;
+        }
         $leave->save();
 
         return response()->json([

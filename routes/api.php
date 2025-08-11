@@ -12,6 +12,7 @@ use App\Http\Controllers\LeaveManagementController;
 use App\Http\Controllers\SuperAdminController;
 use Illuminate\Support\Facades\Artisan;
 use App\Http\Controllers\CompanyHolidayController;
+use App\Http\Controllers\PeopleOnLeaveController;
 
 Route::prefix('auth')->group(function () {
     Route::get('/redirect/google', [GoogleLoginController::class, 'redirect']);
@@ -130,3 +131,4 @@ Route::prefix('company-holidays')->group(function () {
 });
 });
 
+Route::get('/people-on-leave', [PeopleOnLeaveController::class, 'getPeopleOnLeave']);

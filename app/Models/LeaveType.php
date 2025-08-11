@@ -24,6 +24,14 @@ class LeaveType extends Model
         'notice_period_days',
         'applicable_to',
         'is_active',
+        // New fields
+        'accrual_amount',
+        'accrual_period',
+        'min_service_months',
+        'gender_eligibility',
+        'carry_forward_limit',
+        'encashment_allowed',
+        'encashment_leave_days',
     ];
 
     // Optionally cast your columns
@@ -33,6 +41,12 @@ class LeaveType extends Model
         'is_active' => 'boolean',
         'notice_period_days' => 'integer',
         'entitlement_amount' => 'integer',
+        'accrual_amount' => 'float',
+        'accrual_period' => 'integer',
+        'min_service_months' => 'integer',
+        'carry_forward_limit' => 'integer',
+        'encashment_allowed' => 'boolean',
+        'encashment_leave_days' => 'integer',
     ];
 
     // You might want relationship to LeavePolicy if needed in future
