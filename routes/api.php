@@ -13,6 +13,7 @@ use App\Http\Controllers\SuperAdminController;
 use Illuminate\Support\Facades\Artisan;
 use App\Http\Controllers\CompanyHolidayController;
 use App\Http\Controllers\PeopleOnLeaveController;
+use App\Http\Controllers\LeaveConfigController;
 
 Route::prefix('auth')->group(function () {
     Route::get('/redirect/google', [GoogleLoginController::class, 'redirect']);
@@ -132,3 +133,24 @@ Route::prefix('company-holidays')->group(function () {
 });
 
 Route::get('/people-on-leave', [PeopleOnLeaveController::class, 'getPeopleOnLeave']);
+Route::middleware('auth:sanctum')->get('/manager/leaves', [LeaveManagementController::class, 'getLeavesForManager']);
+
+//Leave Configurations
+// Route::middleware('auth:sanctum')->group(function () {
+Route::post('/leave-config/fiscal-year',[LeaveConfigController::class, 'setFiscalYearStart']);
+Route::put('/leave-config/fiscal-year', [LeaveConfigController::class, 'setFiscalYearStart']);
+
+Route::post('/leave-config/year-cycle', [LeaveConfigController::class, 'setLeaveYearCycle']);
+Route::put('/leave-config/year-cycle', [LeaveConfigController::class, 'setLeaveYearCycle']);
+
+Route::post('/leave-config/working-days', [LeaveConfigController::class, 'setWorkingDays']);
+Route::put('/leave-config/working-days', [LeaveConfigController::class, 'setWorkingDays']);
+
+Route::post('/leave-config/working-hours', [LeaveConfigController::class, 'setWorkingHours']);
+Route::put('/leave-config/working-hours', [LeaveConfigController::class, 'setWorkingHours']);
+
+Route::post('/leave-config/shifts', [LeaveConfigController::class, 'setShifts']);
+Route::put('/leave-config/shifts', [LeaveConfigController::class, 'setShifts']);
+
+Route::get('/leave-config', [LeaveConfigController::class, 'getConfigs']);
+// });

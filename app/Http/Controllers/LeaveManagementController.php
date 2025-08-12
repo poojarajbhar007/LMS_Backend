@@ -215,6 +215,23 @@ class LeaveManagementController extends Controller
             'pending_requests' => $leaves
         ]);
     }
+    public function getLeavesForManager()
+    {
+        $manager = Auth::user();
+
+        // Get all users who report to this manager (using employee_id)
+        $subordinates = User::where('assigning_manager', $manager->employee_id)->pluck('id');
+
+        $leaves = LeaveRequest::with(['user:id,name', 'leaveType:id,name'])
+            ->whereIn('user_id', $subordinates)
+            ->orderByDesc('created_at')
+            ->get();
+
+        return response()->json([
+            'requests' => $leaves
+        ]);
+    }
+
 
     public function updateLeaveStatus(Request $request, $id)
     {
