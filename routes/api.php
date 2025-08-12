@@ -154,3 +154,5 @@ Route::put('/leave-config/shifts', [LeaveConfigController::class, 'setShifts']);
 
 Route::get('/leave-config', [LeaveConfigController::class, 'getConfigs']);
 // });
+// Assigning Managers
+Route::get('/assigning-managers', [UserController::class, 'getAssigningManagers']);

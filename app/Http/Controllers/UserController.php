@@ -322,4 +322,20 @@ public function updateEmployeeStatus($id,$status)
         'data' => $employee
     ]);
 }
+
+//List all assigning managers
+public function getAssigningManagers()
+{
+    // Get unique assigning_manager employee_ids that are not null
+    $managerIds = User::whereNotNull('assigning_manager')
+        ->distinct()
+        ->pluck('assigning_manager');
+     $managers = User::whereIn('employee_id', $managerIds)
+        ->select('id', 'name', 'employee_id', 'email')
+        ->get();
+
+    return response()->json([
+        'data' => $managers
+    ]);
+}
 }
