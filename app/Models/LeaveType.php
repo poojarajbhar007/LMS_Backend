@@ -30,11 +30,11 @@ class LeaveType extends Model
         'carry_forward_limit',
         'encashment_allowed',
         'encashment_leave_days',
+        'applicable_to'
     ];
 
     // Optionally cast your columns
     protected $casts = [
-        'applicable_to' => 'array',
         'is_paid' => 'boolean',
         'carry_forward' => 'boolean',
         'is_active' => 'boolean',

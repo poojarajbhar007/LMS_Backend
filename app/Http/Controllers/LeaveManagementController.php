@@ -120,7 +120,7 @@ class LeaveManagementController extends Controller
             'min_service_months' => 'nullable|integer|min:0',
             'gender_eligibility' => 'required|in:all,male,female',
             'applicable_to' => 'required|array',
-            'applicable_to.*' => 'in:all,full_time,part_time,contractor',
+            'applicable_to.*' => 'in:all,full_time,part_time,contractor,intern',
 
             // Carry Forward & Encashment
             'carry_forward_limit' => 'nullable|integer|min:0|required_if:carry_forward,true',
@@ -176,7 +176,7 @@ class LeaveManagementController extends Controller
             'min_service_months' => 'nullable|integer|min:0',
             'gender_eligibility' => 'required|in:all,male,female',
             'applicable_to' => 'required|array',
-            'applicable_to.*' => 'in:all,full_time,part_time,contractor',
+            'applicable_to.*' => 'in:all,full_time,part_time,contractor,intern',
 
             // Carry Forward & Encashment
             'carry_forward_limit' => 'nullable|integer|min:0|required_if:carry_forward,true',
