@@ -9,6 +9,8 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\Mail;
+use App\Mail\WelcomeEmployee;
 
 class UserController extends Controller
 {
@@ -163,6 +165,13 @@ class UserController extends Controller
 
             return $employee;
         });
+
+        try {
+            Mail::send(new WelcomeEmployee($employee));
+        } catch (\Exception $mailException) {
+            // Log the email error but don't fail the user creation
+            \Log::error('Failed to send welcome email to ' . $employee->email . ': ' . $mailException->getMessage());
+        }
 
         return response()->json([
             'message' => 'Employee created successfully.',
