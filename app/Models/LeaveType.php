@@ -30,6 +30,7 @@ class LeaveType extends Model
         'carry_forward_limit',
         'encashment_allowed',
         'encashment_leave_days',
+        'applicable_to', // This should be an array of applicable types
     ];
 
     // Optionally cast your columns

@@ -24,7 +24,7 @@ class CreateLeaveTypesTable extends Migration
             $table->string('code')->unique(); // Short code e.g. 'EL', 'CL'
             $table->boolean('carry_forward')->default(false); // Can unused days carry over?
             $table->unsignedInteger('notice_period_days')->default(0); // Minimum days notice
-            $table->enum('applicable_to', ['all', 'full_time', 'part_time', 'contractor', 'intern'])->default('all'); // Who can use
+            $table->json('applicable_to'); // Array of applicable types e.g. ['full_time', 'part_time']
 
             $table->boolean('is_active')->default(true); // For enabling/disabling without deleting
 

@@ -145,16 +145,21 @@ class UserController extends Controller
             $leaveTypes = \App\Models\LeaveType::where('is_active', true)->get();
 
             foreach ($leaveTypes as $leaveType) {
-                if ($leaveType->applicable_to === 'all' || $leaveType->applicable_to === $applicableType) {
+                $applicableArray = is_array($leaveType->applicable_to) 
+                    ? $leaveType->applicable_to 
+                    : json_decode($leaveType->applicable_to, true);
+
+                if (in_array('all', $applicableArray) || in_array($applicableType, $applicableArray)) {
                     \App\Models\LeaveBalance::create([
-                        'user_id' => $employee->id,
-                        'leave_type_id' => $leaveType->id,
+                        'user_id'         => $employee->id,
+                        'leave_type_id'   => $leaveType->id,
                         'total_allocated' => $leaveType->entitlement_amount,
-                        'used' => 0,
-                        'remaining' => $leaveType->entitlement_amount,
+                        'used'            => 0,
+                        'remaining'       => $leaveType->entitlement_amount,
                     ]);
                 }
             }
+
 
             return $employee;
         });
