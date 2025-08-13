@@ -11,6 +11,7 @@ class CreateLeavePoliciesTable extends Migration
         Schema::create('leave_policies', function (Blueprint $table) {
             $table->id();
             $table->string('policy_name');
+            $table->string('description')->nullable(); // Optional description of the policy
             $table->json('config'); // All rules stored as JSON
             $table->json('applicable_leave_types'); // Store array of leave type codes
             $table->boolean('enabled')->default(true);

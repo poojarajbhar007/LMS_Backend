@@ -22,9 +22,7 @@ class LeaveType extends Model
         'code',
         'carry_forward',
         'notice_period_days',
-        'applicable_to',
         'is_active',
-        // New fields
         'accrual_amount',
         'accrual_period',
         'min_service_months',
@@ -36,6 +34,7 @@ class LeaveType extends Model
 
     // Optionally cast your columns
     protected $casts = [
+        'applicable_to' => 'array',
         'is_paid' => 'boolean',
         'carry_forward' => 'boolean',
         'is_active' => 'boolean',

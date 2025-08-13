@@ -13,6 +13,7 @@ class LeavePolicy extends Model
 
     protected $fillable = [
         'policy_name',
+        'description',
         'config',
         'applicable_leave_types',
         'enabled',

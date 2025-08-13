@@ -20,6 +20,7 @@ class LeaveManagementController extends Controller
     {
         $validated = $request->validate([
             'policy_name' => 'required|string|unique:leave_policies,policy_name',
+            'description'=> 'nullable|string|max:500',
             'config' => 'required|array',
             'applicable_leave_types' => 'required|array', // Array of leave type codes
             'applicable_leave_types.*' => 'string|exists:leave_types,code', // Each must be valid leave type code
@@ -28,6 +29,7 @@ class LeaveManagementController extends Controller
 
         $policy = LeavePolicy::create([
             'policy_name' => $validated['policy_name'],
+            'description' => $validated['description'] ?? null,
             'config' => $validated['config'],
             'applicable_leave_types' => $validated['applicable_leave_types'],
             'enabled' => $validated['enabled'] ?? true
@@ -64,6 +66,7 @@ class LeaveManagementController extends Controller
 
         $validated = $request->validate([
             'policy_name' => "required|string|unique:leave_policies,policy_name,$id",
+            'description'=> 'nullable|string|max:500',
             'config' => 'required|array',
             'applicable_leave_types' => 'required|array',
             'applicable_leave_types.*' => 'string|exists:leave_types,code',
@@ -72,6 +75,7 @@ class LeaveManagementController extends Controller
 
         $policy->update([
             'policy_name' => $validated['policy_name'],
+            'description' => $validated['description'] ?? null,
             'config' => $validated['config'],
             'applicable_leave_types' => $validated['applicable_leave_types'],
             'enabled' => $validated['enabled'] ?? $policy->enabled,
@@ -115,7 +119,8 @@ class LeaveManagementController extends Controller
             'accrual_period' => 'nullable|integer|min:0',
             'min_service_months' => 'nullable|integer|min:0',
             'gender_eligibility' => 'required|in:all,male,female',
-            'applicable_to' => 'required|in:full_time,part_time,contractor',
+            'applicable_to' => 'required|array',
+            'applicable_to.*' => 'in:all,full_time,part_time,contractor',
 
             // Carry Forward & Encashment
             'carry_forward_limit' => 'nullable|integer|min:0|required_if:carry_forward,true',
@@ -170,7 +175,8 @@ class LeaveManagementController extends Controller
             'accrual_period' => 'nullable|integer|min:0',
             'min_service_months' => 'nullable|integer|min:0',
             'gender_eligibility' => 'required|in:all,male,female',
-            'applicable_to' => 'required|in:full_time,part_time,contractor',
+            'applicable_to' => 'required|array',
+            'applicable_to.*' => 'in:all,full_time,part_time,contractor',
 
             // Carry Forward & Encashment
             'carry_forward_limit' => 'nullable|integer|min:0|required_if:carry_forward,true',
