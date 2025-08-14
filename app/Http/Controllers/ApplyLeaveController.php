@@ -28,7 +28,7 @@ class ApplyLeaveController extends Controller
             'start_date' => 'required|date|after_or_equal:today',
             'end_date' => 'required|date|after_or_equal:start_date',
             'reason' => 'required|string|max:500',
-            'days_requested' => 'required|numeric|min:1',
+            'days_requested' => 'required|numeric|min:0.5',
             'document' => 'nullable|file|mimes:pdf|max:2048',
             'session_1' => ['nullable', Rule::in(['first_half', 'second_half'])],
             'session_2' => ['nullable', Rule::in(['first_half', 'second_half'])],
@@ -72,7 +72,16 @@ class ApplyLeaveController extends Controller
 
 
             $daysDifference = now()->diffInDays($startDate, false);
-            if ($daysDifference < $leaveType->notice_period_days) {
+
+            // Don't allow past dates
+            if ($daysDifference < 0) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Leave cannot be applied for past dates'
+                ], 400);
+            }
+            // Check notice period (only if greater than 0)
+            if ($leaveType->notice_period_days > 0 && $daysDifference < $leaveType->notice_period_days) {
                 return response()->json([
                     'success' => false,
                     'message' => "Leave must be applied at least {$leaveType->notice_period_days} days in advance"
