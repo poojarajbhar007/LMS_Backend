@@ -336,7 +336,8 @@ class ApplyLeaveController extends Controller
         $leaveRequest->load(['user:id,name,email,employee_id', 'leaveType:id,name', 'assigningManager:id,employee_id,name,email']);
 
         // Use the assigningManager from the user record, not from request
-        $manager = User::find($assigningManager);
+        // Since assigningManager is stored as employee_id, find by employee_id
+        $manager = User::where('employee_id', $assigningManager)->first();
 
         if (!$manager) {
             return response()->json([
