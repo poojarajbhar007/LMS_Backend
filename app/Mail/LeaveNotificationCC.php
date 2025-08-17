@@ -40,9 +40,9 @@ class LeaveNotificationCC extends Mailable
      */
     public function envelope(): Envelope
     {
-        $leaveTypeCode = $this->getLeaveTypeCode();
+        
         return new Envelope(
-            subject: "{$leaveTypeCode} Application from {$this->employee->name} ({$this->employee->employee_id})",
+            subject: "{$this->employee->leavetype} Application from {$this->employee->name} ({$this->employee->employee_id})",
         );
     }
 

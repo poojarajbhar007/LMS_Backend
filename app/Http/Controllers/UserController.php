@@ -244,7 +244,7 @@ public function updateEmployee(Request $request, $id)
         Rule::exists('users', 'employee_id'),
         function ($attribute, $value, $fail) {
             if ($value) {
-                $manager = \App\Models\User::where('employee_id', $value)
+                $manager = User::where('employee_id', $value)
                     ->whereHas('roles', function ($q) {
                         $q->where('name', 'employee');
                     })->first();
