@@ -21,6 +21,7 @@ class LeaveRequest extends Model
         'end_date',
         'cc',
         'document',
+        'manager_comment',
     ];
 
     protected $casts = [

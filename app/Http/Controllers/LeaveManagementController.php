@@ -11,7 +11,8 @@ use Carbon\Carbon;
 use Carbon\CarbonPeriod;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
-
+use App\Mail\LeaveStatusUpdate;
+use Illuminate\Support\Facades\Mail;
 
 class LeaveManagementController extends Controller
 {
@@ -260,6 +261,7 @@ class LeaveManagementController extends Controller
             $leave->manager_comment = $request->manager_comment;
         }
         $leave->save();
+        Mail::to($leave->user->email)->send(new LeaveStatusUpdate($leave));
 
         return response()->json([
             'message' => 'Leave status updated.',
