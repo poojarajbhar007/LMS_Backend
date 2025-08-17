@@ -205,174 +205,181 @@ class ApplyLeaveController extends Controller
     // }
     //new method to apply leave
     public function applyLeave(Request $request)
-    {
-        $validator = Validator::make($request->all(), [
-            'leave_type_id' => 'required|exists:leave_types,id',
-            'start_date' => 'required|date|after_or_equal:today',
-            'end_date' => 'required|date|after_or_equal:start_date',
-            'reason' => 'required|string|max:500',
-            'days_requested' => 'required|numeric|min:0.5',
-            'document' => 'nullable|file|mimes:pdf|max:2048',
-            'session_1' => ['nullable', Rule::in(['first_half', 'second_half'])],
-            'session_2' => ['nullable', Rule::in(['first_half', 'second_half'])],
-            'cc' => 'nullable|array',
-            'cc.*' => 'exists:users,employee_id', 
-            'assigning_manager' => 'nullable|exists:users,id', 
+{
+    $validator = Validator::make($request->all(), [
+        'leave_type_id' => 'required|exists:leave_types,id',
+        'start_date' => 'required|date|after_or_equal:today',
+        'end_date' => 'required|date|after_or_equal:start_date',
+        'reason' => 'required|string|max:500',
+        'days_requested' => 'required|numeric|min:0.5',
+        'document' => 'nullable|file|mimes:pdf|max:2048',
+        'session_1' => ['nullable', Rule::in(['first_half', 'second_half'])],
+        'session_2' => ['nullable', Rule::in(['first_half', 'second_half'])],
+        'cc' => 'nullable|array',
+        'cc.*' => 'exists:users,employee_id', 
+        'assigning_manager' => 'nullable|exists:users,id', 
+    ]);
+
+    if ($validator->fails()) {
+        return response()->json([
+            'success' => false,
+            'message' => 'Validation failed',
+            'errors' => $validator->errors()
+        ], 422);
+    }
+
+    try {
+        DB::beginTransaction();
+
+        $userId = Auth::id();
+        $leaveTypeId = $request->leave_type_id;
+        $startDate = Carbon::parse($request->start_date);
+        $endDate = Carbon::parse($request->end_date);
+        $leaveDays = $request->days_requested;
+
+        $leaveType = LeaveType::where('id', $leaveTypeId)
+            ->where('is_active', true)
+            ->first();
+
+        if (!$leaveType) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Selected leave type is not available'
+            ], 400);
+        }
+
+        $daysDifference = now()->diffInDays($startDate, false);
+
+        // Don't allow past dates
+        if ($daysDifference < 0) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Leave cannot be applied for past dates'
+            ], 400);
+        }
+        
+        // Check notice period (only if greater than 0)
+        if ($leaveType->notice_period_days > 0 && $daysDifference < $leaveType->notice_period_days) {
+            return response()->json([
+                'success' => false,
+                'message' => "Leave must be applied at least {$leaveType->notice_period_days} days in advance"
+            ], 400);
+        }
+
+        $leaveBalance = LeaveBalance::where('user_id', $userId)
+            ->where('leave_type_id', $leaveTypeId)
+            ->first();
+
+        if (!$leaveBalance) {
+            return response()->json([
+                'success' => false,
+                'message' => 'No leave balance found for this leave type'
+            ], 400);
+        }
+
+        if ($leaveBalance->remaining < $leaveDays) {
+            return response()->json([
+                'success' => false,
+                'message' => "Insufficient leave balance. Available: {$leaveBalance->remaining} days, Requested: {$leaveDays} days"
+            ], 400);
+        }
+
+        $overlappingLeaves = LeaveRequest::where('user_id', $userId)
+            ->where('status', '!=', 'rejected')
+            ->where(function ($query) use ($startDate, $endDate) {
+                $query->whereBetween('start_date', [$startDate, $endDate])
+                    ->orWhereBetween('end_date', [$startDate, $endDate])
+                    ->orWhere(function ($q) use ($startDate, $endDate) {
+                        $q->where('start_date', '<=', $startDate)
+                          ->where('end_date', '>=', $endDate);
+                    });
+            })
+            ->exists();
+
+        if ($overlappingLeaves) {
+            return response()->json([
+                'success' => false,
+                'message' => 'You have overlapping leave requests for the selected dates'
+            ], 400);
+        }
+
+        // Fetch assigning_manager from users table
+        $user = User::find($userId);
+        $assigningManager = $user->assigning_manager ?? null;
+
+        // Check if assigning manager exists
+        if (!$assigningManager) {
+            return response()->json([
+                'success' => false,
+                'message' => 'No assigning manager found for your account'
+            ], 400);
+        }
+
+        $leaveRequest = LeaveRequest::create([
+            'user_id' => $userId,
+            'leave_type_id' => $leaveTypeId,
+            'start_date' => $startDate,
+            'end_date' => $endDate,
+            'reason' => $request->reason,
+            'status' => 'pending',
+            'days_requested' => $leaveDays,
+            'session_1' => $request->session_1 ?? null,
+            'session_2' => $request->session_2 ?? null,
+            'cc' => $request->cc ? json_encode($request->cc) : null,
+            'document' => $request->document ?? null,
+            'assigning_manager' => $assigningManager,
         ]);
 
-        if ($validator->fails()) {
+        $leaveBalance->deduct($leaveDays);
+
+        // Load necessary relationships for email
+        $leaveRequest->load(['user:id,name,email,employee_id', 'leaveType:id,name', 'assigningManager:id,employee_id,name,email']);
+
+        // Use the assigningManager from the user record, not from request
+        $manager = User::find($assigningManager);
+
+        if (!$manager) {
             return response()->json([
                 'success' => false,
-                'message' => 'Validation failed',
-                'errors' => $validator->errors()
-            ], 422);
+                'message' => 'Assigning manager not found'
+            ], 404);
         }
 
+        // Get CC emails
+        $ccEmails = $request->cc
+            ? User::whereIn('employee_id', $request->cc)->pluck('email')->toArray()
+            : [];
+
+        // Send email notification
         try {
-            DB::beginTransaction();
-
-            $userId = Auth::id();
-            $leaveTypeId = $request->leave_type_id;
-            $startDate = Carbon::parse($request->start_date);
-            $endDate = Carbon::parse($request->end_date);
-            $leaveDays = $request->days_requested; // Use frontend value
-
-            $leaveType = LeaveType::where('id', $leaveTypeId)
-                ->where('is_active', true)
-                ->first();
-
-            if (!$leaveType) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Selected leave type is not available'
-                ], 400);
-            }
-
-            $daysDifference = now()->diffInDays($startDate, false);
-
-            // Don't allow past dates
-            if ($daysDifference < 0) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Leave cannot be applied for past dates'
-                ], 400);
-            }
-            
-            // Check notice period (only if greater than 0)
-            if ($leaveType->notice_period_days > 0 && $daysDifference < $leaveType->notice_period_days) {
-                return response()->json([
-                    'success' => false,
-                    'message' => "Leave must be applied at least {$leaveType->notice_period_days} days in advance"
-                ], 400);
-            }
-
-            $leaveBalance = LeaveBalance::where('user_id', $userId)
-                ->where('leave_type_id', $leaveTypeId)
-                ->first();
-
-            if (!$leaveBalance) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'No leave balance found for this leave type'
-                ], 400);
-            }
-
-            if ($leaveBalance->remaining < $leaveDays) {
-                return response()->json([
-                    'success' => false,
-                    'message' => "Insufficient leave balance. Available: {$leaveBalance->remaining} days, Requested: {$leaveDays} days"
-                ], 400);
-            }
-
-            $overlappingLeaves = LeaveRequest::where('user_id', $userId)
-                ->where('status', '!=', 'rejected')
-                ->where(function ($query) use ($startDate, $endDate) {
-                    $query->whereBetween('start_date', [$startDate, $endDate])
-                        ->orWhereBetween('end_date', [$startDate, $endDate])
-                        ->orWhere(function ($q) use ($startDate, $endDate) {
-                            $q->where('start_date', '<=', $startDate)
-                              ->where('end_date', '>=', $endDate);
-                        });
-                })
-                ->exists();
-
-            if ($overlappingLeaves) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'You have overlapping leave requests for the selected dates'
-                ], 400);
-            }
-
-            // Fetch assigning_manager from users table
-            $user = User::find($userId);
-            $assigningManager = $user->assigning_manager ?? null;
-
-            $leaveRequest = LeaveRequest::create([
-                'user_id' => $userId,
-                'leave_type_id' => $leaveTypeId,
-                'start_date' => $startDate,
-                'end_date' => $endDate,
-                'reason' => $request->reason,
-                'status' => 'pending',
-                'days_requested' => $leaveDays, // Use frontend value
-                'session_1' => $request->session_1 ?? null,
-                'session_2' => $request->session_2 ?? null,
-                'cc' => $request->cc ? json_encode($request->cc) : null,
-                'document' => $request->document ?? null,
-                'assigning_manager' => $assigningManager, // Set automatically
-            ]);
-
-            $leaveBalance->deduct($leaveDays);
-
-            // Load necessary relationships for email
-            $leaveRequest->load(['user:id,name,email,employee_id', 'leaveType:id,name', 'assigningManager:id,employee_id,name,email']);
-
-
-            $manager = User::findOrFail($request->assigning_manager);
-
-            $reviewUrl = url("/leave-review/{$leaveRequest->id}");
-
-            
-            $ccEmails = $request->cc
-                ? User::whereIn('employee_id', $request->cc)->pluck('email')->toArray()
-                : [];
-
-          
-            try {
-                Mail::to($manager->email)
-                    ->cc($ccEmails)
-                    ->send(new LeaveApplication($leaveRequest, $manager));
-            } catch (\Exception $e) {
-                Log::error("Failed to send leave application email: " . $e->getMessage());
-            }
-
-            return response()->json([
-                'message' => 'Leave request submitted successfully',
-                'data'    => $leaveRequest,
-            ]);
-        
-    
-            DB::commit();
-
-            return response()->json([
-                'success' => true,
-                'message' => 'Leave application submitted successfully',
-                'data' => [
-                    'leave_request' => $leaveRequest,
-                    'days_requested' => $leaveDays,
-                    'remaining_balance' => $leaveBalance->remaining
-                ]
-            ], 201);
-
+            Mail::to($manager->email)
+                ->cc($ccEmails)
+                ->send(new LeaveApplication($leaveRequest, $manager));
         } catch (\Exception $e) {
-            DB::rollBack();
-            return response()->json([
-                'success' => false,
-                'message' => 'Failed to submit leave application',
-                'error' => $e->getMessage()
-            ], 500);
+            \Log::error("Failed to send leave application email: " . $e->getMessage());
         }
+
+        DB::commit();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Leave application submitted successfully',
+            'data' => [
+                'leave_request' => $leaveRequest,
+                'days_requested' => $leaveDays,
+                'remaining_balance' => $leaveBalance->remaining
+            ]
+        ], 201);
+
+    } catch (\Exception $e) {
+        DB::rollBack();
+        return response()->json([
+            'success' => false,
+            'message' => 'Failed to submit leave application',
+            'error' => $e->getMessage()
+        ], 500);
     }
+}
 
 
 
