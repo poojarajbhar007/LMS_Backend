@@ -16,7 +16,6 @@ use Illuminate\Validation\Rule;
 use App\Models\User;
 use Illuminate\Support\Facades\Mail;
 use App\Mail\LeaveApplication;
-use App\Mail\LeaveNotificationCC;
 class ApplyLeaveController extends Controller
 {
     /**
@@ -328,38 +327,31 @@ class ApplyLeaveController extends Controller
             // Load necessary relationships for email
             $leaveRequest->load(['user:id,name,email,employee_id', 'leaveType:id,name', 'assigningManager:id,employee_id,name,email']);
 
-            // Send email to manager using Mailable class
-            if ($assigningManager) {
-                $manager = User::find($assigningManager);
-                if ($manager && $manager->email) {
-                    try {
-                        // Create review URL (adjust this to match your routing)
-                        $reviewUrl = config('app.url') . '/admin/leave-requests/' . $leaveRequest->id . '/review';
-                        
-                        Mail::to($manager->email)->send(new LeaveApplication($leaveRequest, $manager, [], $reviewUrl));
-                    } catch (\Exception $mailException) {
-                        // Log the email error but don't fail the leave request
-                        \Log::error('Failed to send leave application email to manager: ' . $mailException->getMessage());
-                    }
-                }
+
+            $manager = User::findOrFail($request->assigning_manager);
+
+            $reviewUrl = url("/leave-review/{$leaveRequest->id}");
+
+            
+            $ccEmails = $request->cc
+                ? User::whereIn('employee_id', $request->cc)->pluck('email')->toArray()
+                : [];
+
+          
+            try {
+                Mail::to($manager->email)
+                    ->cc($ccEmails)
+                    ->send(new LeaveApplication($leaveRequest, $manager));
+            } catch (\Exception $e) {
+                Log::error("Failed to send leave application email: " . $e->getMessage());
             }
 
-            // Send CC emails using Mailable class
-            if ($request->cc && is_array($request->cc)) {
-                $ccUsers = User::whereIn('employee_id', $request->cc)->get();
-
-                foreach ($ccUsers as $ccUser) {
-                    if ($ccUser->email) {
-                        try {
-                            Mail::to($ccUser->email)->send(new LeaveNotificationCC($leaveRequest, $ccUser));
-                        } catch (\Exception $mailException) {
-                            // Log CC email errors but don't fail the request
-                            \Log::error('Failed to send CC email to ' . $ccUser->email . ': ' . $mailException->getMessage());
-                        }
-                    }
-                }
-            }
-
+            return response()->json([
+                'message' => 'Leave request submitted successfully',
+                'data'    => $leaveRequest,
+            ]);
+        
+    
             DB::commit();
 
             return response()->json([

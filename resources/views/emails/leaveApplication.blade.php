@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title>Team Member Leave Notification</title>
+    <title>{{ $leaveRequest->leave_type }} Application</title>
     <style>
         body {
             font-family: 'Arial', sans-serif;
@@ -93,6 +93,16 @@
             margin-top: 10px;
             color: #1f2937;
         }
+        .review-btn {
+            display: inline-block;
+            margin-top: 25px;
+            padding: 10px 20px;
+            background: #FF0000;
+            color: #ffffff;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: bold;
+        }
         .footer {
             background-color: #1f2937;
             color: #ffffff;
@@ -132,20 +142,20 @@
     <div class="email-container">
         <!-- Header -->
         <div class="header">
-            <h1>Team Member Leave Notification</h1>
-            <p>FYI - Your colleague will be on leave</p>
+            <h1>{{ $leaveRequest->leave_type }} Application</h1>
+            <p>{{ $employee->name }} ({{ $employee->employee_id }}) has applied for leave</p>
         </div>
 
         <!-- Content -->
         <div class="content">
             <div class="greeting">
-                Hi {{ $ccUser->name }},
+                Hi {{ $recipientName ?? 'Team Member' }},
             </div>
 
             <div class="notification-info">
                 <p>
-                    <span class="employee-name">{{ $employee->name }}</span> will be on 
-                    <strong>{{ $leaveType->name }}</strong> as per the details below:
+                    <span class="employee-name">{{ $employee->name }}</span> has requested 
+                    <strong>{{ $leaveRequest->leave_type }}</strong> leave. Please see details below:
                 </p>
             </div>
 
@@ -171,8 +181,15 @@
                 </div>
             </div>
 
+            {{-- Show review button only to manager --}}
+            @if(isset($manager) && $manager->id === $leaveRequest->assigning_manager)
+                <p>
+                    <a href="{{ $reviewUrl }}" class="review-btn">Review Leave Request</a>
+                </p>
+            @endif
+
             <p style="margin-top: 25px; color: #1f2937;">
-                This is a notification email to keep you informed about your team member's leave schedule.
+                This email is for your information regarding {{ $employee->name }}'s leave schedule.
             </p>
         </div>
 
