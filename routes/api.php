@@ -136,7 +136,10 @@ Route::prefix('company-holidays')->group(function () {
 Route::get('/people-on-leave', [PeopleOnLeaveController::class, 'getPeopleOnLeave']);
 Route::middleware('auth:sanctum')->get('/manager/leaves', [LeaveManagementController::class, 'getLeavesForManager']);
 
-Route::middleware('auth:sanctum')->post('/manager/leave-status', [LeaveManagementController::class, 'updateLeaveStatus']);
+Route::middleware('auth:sanctum')
+    ->post('/manager/leave-status/{id}', [LeaveManagementController::class, 'updateLeaveStatus']);
+//approve or reject leave request by manager
+
 //Leave Configurations
 // Route::middleware('auth:sanctum')->group(function () {
 Route::post('/leave-config/fiscal-year',[LeaveConfigController::class, 'setFiscalYearStart']);
