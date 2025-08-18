@@ -18,7 +18,7 @@
             box-shadow: 0 4px 8px rgba(0,0,0,0.05);
         }
         .header {
-            background: linear-gradient(135deg, #001f3f, #004080);
+            background: linear-gradient(135deg, #FF0000 0%, #9f0505 100%);
             color: #ffffff;
             text-align: center;
             padding: 25px;
@@ -26,14 +26,13 @@
             font-weight: bold;
         }
         .status {
-            font-size: 20px;
+            font-size: 16px;
             font-weight: bold;
             text-align: center;
-            padding: 15px;
             color: #ffffff;
         }
         .status.approved {
-            background-color: #28a745;
+            background-color: #036103;
         }
         .status.rejected {
             background-color: #FF0000;
@@ -81,13 +80,15 @@
             Leave Status Update
         </div>
 
-        <div class="status {{ $leave->status }}">
-            Your leave has been {{ ucfirst($leave->status) }}
-        </div>
+        
 
         <div class="content">
-            <h2>Hello {{ $employee->name }} ({{ $employee->employee_id }})</h2>
-            <p>Your leave request has been <strong>{{ ucfirst($leave->status) }}</strong> by your manager.</p>
+            Hello {{ $employee->name }} ({{ $employee->employee_id }})
+            <p>Your leave request has been:</p>
+            <div class="status {{ $leave->status }}">
+             {{ ucfirst($leave->status) }}
+        </div>
+            
 
             <div class="details">
                 <p><strong>Leave Type:</strong> {{ $leave->leaveType->name }}</p>
@@ -98,15 +99,16 @@
                 <p><strong>Reason:</strong> {{ $leave->reason }}</p>
             </div>
 
-            <div class="manager-comment">
+            <div><br>
                 <strong>Manager’s Comment:</strong><br>
                 {{ $leave->manager_comment ?? 'No comments provided.' }}
             </div>
+             <p class="signature"><strong>Best regards,</strong></p>
+            <p class="team">HR Team</p>
+            <p class="team">Acelucid Administrator – Acelucid LMS</p>
         </div>
 
-        <div class="footer">
-            © {{ date('Y') }} HR Leave Management System. All rights reserved.
-        </div>
+       
     </div>
 </body>
 </html>

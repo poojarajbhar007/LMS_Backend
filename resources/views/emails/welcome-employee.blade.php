@@ -31,7 +31,7 @@
         }
         
         .header {
-            background-color: #FF0000 !important; /* Changed to red as per the request */
+            background: linear-gradient(135deg, #FF0000 0%, #9f0505 100%); /* Changed to red as per the request */
             padding: 32px;
             text-align: center;
             color: #ffffff;
@@ -117,8 +117,7 @@
             top: 0;
             bottom: 0;
             width: 4px;
-            background: linear-gradient(135deg, #4f46e5 0%, #1f2937 100%);
-            border-radius: 0 0 0 12px;
+         
         }
         
         .section-title {
@@ -261,7 +260,7 @@
         }
         
         .help-section .section-title {
-            color: #92400e;
+            color: #1f2937;
             margin-bottom: 12px;
         }
         
@@ -271,12 +270,12 @@
         
         .help-section p {
             font-size: 14px;
-            color: #92400e;
+            color: #1f2937;;
             line-height: 1.6;
         }
         
         .help-section a {
-            color: #4f46e5;
+            color: #1509fa;
             text-decoration: none;
             font-weight: 600;
         }
@@ -287,6 +286,7 @@
         
         .closing-message {
             margin-top: 32px;
+            margin-bottom: 32px;
             font-size: 16px;
             color: #1f2937;
             line-height: 1.7;
@@ -296,43 +296,7 @@
             border-left: 4px solid #1f2937;
         }
         
-        .footer {
-            background: linear-gradient(135deg, #1f2937 0%, #111827 100%);
-            padding: 32px 40px;
-            text-align: center;
-            color: #ffffff;
-        }
-        
-        .footer p {
-            margin-bottom: 8px;
-            font-size: 14px;
-        }
-        
-        .footer .signature {
-            font-weight: 600;
-            margin-bottom: 4px;
-        }
-        
-        .footer .team {
-            opacity: 0.9;
-            margin-bottom: 16px;
-        }
-        
-        .footer .contact {
-            font-size: 13px;
-            opacity: 0.8;
-            padding-top: 16px;
-            border-top: 1px solid rgba(255, 255, 255, 0.1);
-        }
-        
-        .footer .contact a {
-            color: #60a5fa;
-            text-decoration: none;
-        }
-        
-        .footer .contact a:hover {
-            text-decoration: underline;
-        }
+       
         
         .email-icon {
             display: inline-block;
@@ -536,18 +500,14 @@
             <div class="closing-message">
                 We're excited to have you on the platform and look forward to your active engagement in managing your leaves efficiently.
             </div>
-        </div>
-        
-        <!-- Footer -->
-        <div class="footer">
+
             <p class="signature"><strong>Best regards,</strong></p>
             <p class="team">HR Team</p>
             <p class="team">Acelucid Administrator – Acelucid LMS</p>
-            <div class="contact">
-                <span class="email-icon">📧</span>
-                <a href="mailto:lms@acelucid.com">lms@acelucid.com</a>
-            </div>
+            
         </div>
+        
+        
     </div>
 </body>
 </html>

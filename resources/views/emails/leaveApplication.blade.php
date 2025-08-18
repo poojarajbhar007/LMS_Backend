@@ -23,7 +23,7 @@
             overflow: hidden;
         }
         .header {
-            background: linear-gradient(135deg, #FF0000 0%, #1f2937 100%);
+            background: linear-gradient(135deg, #FF0000 0%, #9f0505 100%);
             color: #ffffff;
             padding: 25px 20px;
             text-align: center;
@@ -41,11 +41,7 @@
         .content {
             padding: 30px 25px;
         }
-        .greeting {
-            font-size: 16px;
-            margin-bottom: 20px;
-            color: #1f2937;
-        }
+       
         .notification-info {
             background-color: #fff5f5;
             border-left: 4px solid #FF0000;
@@ -76,8 +72,8 @@
             min-width: 100px;
         }
         .detail-value {
-            color: #FF0000;
-            font-weight: 600;
+            color: #ff0000;
+            font-weight: 200;
             flex: 1;
             text-align: right;
         }
@@ -95,7 +91,6 @@
         }
         .review-btn {
             display: inline-block;
-            margin-top: 25px;
             padding: 10px 20px;
             background: #FF0000;
             color: #ffffff;
@@ -150,14 +145,14 @@
         <div class="content">
             <div class="greeting">
                 Hi {{ $recipientName ?? 'Team Member' }},
-            </div>
+            
 
-            <div class="notification-info">
+          
                 <p>
                     <span class="employee-name">{{ $employee->name }}</span> has requested 
                     <strong>{{ $leaveRequest->leave_type }}</strong> leave. Please see details below:
                 </p>
-            </div>
+           
 
             <div class="leave-details">
                 <div class="detail-row">
@@ -176,30 +171,25 @@
 
             <div class="reason-section">
                 <strong>Reason:</strong>
-                <div class="reason-text">
+                
                     {{ $leaveRequest->reason }}
-                </div>
+               
             </div>
 
-            {{-- Show review button only to manager --}}
-            @if(isset($manager) && $manager->id === $leaveRequest->assigning_manager)
+            
                 <p>
                     <a href="{{ $reviewUrl }}" class="review-btn">Review Leave Request</a>
                 </p>
-            @endif
+          
 
             <p style="margin-top: 25px; color: #1f2937;">
                 This email is for your information regarding {{ $employee->name }}'s leave schedule.
             </p>
         </div>
-
-        <!-- Footer -->
-        <div class="footer">
-            <p>
-                Best regards,<br>
-                <span class="company-name">{{ $companyName }} Leave Management System</span>
-            </p>
-        </div>
+        <p class="signature"><strong>Best regards,</strong></p>
+            <p class="team">HR Team</p>
+            <p class="team">Acelucid Administrator – Acelucid LMS</p>
+       
     </div>
 </body>
 </html>
