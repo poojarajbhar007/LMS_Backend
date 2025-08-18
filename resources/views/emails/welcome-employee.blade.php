@@ -151,6 +151,7 @@
             margin-bottom: 14px;
             padding: 12px 0;
             border-bottom: 1px solid #f1f5f9;
+            min-height: 50px; /* Ensures consistent height */
         }
         
         .info-item:last-child {
@@ -163,7 +164,10 @@
             color: #374151;
             font-size: 14px;
             flex-shrink: 0;
-            min-width: 120px;
+            width: 140px; /* Fixed width for better alignment */
+            text-align: left;
+            display: flex;
+            align-items: center; /* Vertically centers the label */
         }
         
         .info-value {
@@ -171,11 +175,15 @@
             color: #1f2937;
             font-weight: 500;
             background: #ffffff;
-            padding: 6px 12px;
+            padding: 8px 12px; /* Increased padding for better vertical alignment */
             border-radius: 6px;
             border: 1px solid #e5e7eb;
-            text-align: right;
-            min-width: 120px;
+            text-align: left; /* Changed from right to left for better readability */
+            flex: 1;
+            margin-left: 20px;
+            display: flex;
+            align-items: center; /* Vertically centers the value */
+            min-height: 34px; /* Ensures consistent height for value boxes */
         }
         
         .login-section {
@@ -189,7 +197,7 @@
         
         .login-button {
             display: inline-block;
-            background-color: #FF0000;
+            background-color: #FF0000 !important;
             color: #ffffff !important;
             padding: 14px 32px;
             border-radius: 8px;
@@ -198,8 +206,21 @@
             margin: 20px 0;
             border: none;
             cursor: pointer;
+            text-decoration: none !important;
         }
         
+        .login-button:visited {
+            color: #ffffff !important;
+        }
+        
+        .login-button:hover {
+            color: #ffffff !important;
+            background-color: #cc0000 !important;
+        }
+        
+        .login-button:active {
+            color: #ffffff !important;
+        }
         
         .button-icon {
             display: inline-block;
@@ -318,18 +339,21 @@
             
             .info-item {
                 flex-direction: column;
-                align-items: flex-start;
+                align-items: stretch;
                 gap: 8px;
                 text-align: left;
-            }
-            
-            .info-value {
-                align-self: stretch;
-                text-align: left;
-                min-width: auto;
+                min-height: auto;
             }
             
             .info-label {
+                width: auto;
+                min-width: auto;
+                justify-content: flex-start;
+            }
+            
+            .info-value {
+                margin-left: 0;
+                text-align: left;
                 min-width: auto;
             }
             
@@ -338,6 +362,7 @@
                 width: 100%;
                 padding: 16px;
                 font-size: 15px;
+                color: #ffffff !important;
             }
             
             .section-title {
@@ -393,7 +418,7 @@
             }
             
             .login-button {
-                background: #4f46e5 !important;
+                background: #FF0000 !important;
                 color: white !important;
             }
         }
