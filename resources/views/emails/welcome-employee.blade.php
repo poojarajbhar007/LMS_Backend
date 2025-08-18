@@ -415,7 +415,6 @@
         <!-- Header -->
         <div class="header">
             <div class="header-content">
-                <div class="welcome-icon"><img src="AL.svg" alt=""></div>
                 <h1>Welcome to Acelucid!</h1>
                 <p>Your Leave Management System Account is Ready</p>
             </div>
