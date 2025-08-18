@@ -190,23 +190,16 @@
         .login-button {
             display: inline-block;
             background-color: #FF0000;
-            color: #ffffff;
-            text-decoration: none;
+            color: #ffffff !important;
             padding: 14px 32px;
             border-radius: 8px;
             font-size: 16px;
             font-weight: 600;
             margin: 20px 0;
-            
             border: none;
             cursor: pointer;
         }
         
-      
-        
-        .login-button:active {
-            transform: translateY(0);
-        }
         
         .button-icon {
             display: inline-block;

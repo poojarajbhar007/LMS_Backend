@@ -3,6 +3,11 @@
 <head>
     <meta charset="utf-8">
     <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
         body {
             background-color: #f8f9fc;
             font-family: Arial, sans-serif;
@@ -16,6 +21,7 @@
             margin: auto;
             overflow: hidden;
             box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+            border: 1px solid #e9ecef;
         }
         .header {
             background: linear-gradient(135deg, #FF0000 0%, #9f0505 100%);

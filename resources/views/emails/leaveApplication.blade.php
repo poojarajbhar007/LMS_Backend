@@ -6,6 +6,11 @@
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
     <title>{{ $leaveRequest->leave_type }} Application</title>
     <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
         body {
             font-family: 'Arial', sans-serif;
             line-height: 1.6;
@@ -21,6 +26,7 @@
             border-radius: 10px;
             box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
             overflow: hidden;
+            border: 1px solid #e9ecef;
         }
         .header {
             background: linear-gradient(135deg, #FF0000 0%, #9f0505 100%);
@@ -93,7 +99,7 @@
             display: inline-block;
             padding: 10px 20px;
             background: #FF0000;
-            color: #ffffff;
+            color: #ffffff !important;
             border-radius: 6px;
             text-decoration: none;
             font-weight: bold;
@@ -182,7 +188,7 @@
                 </p>
           
 
-            <p style="margin-top: 25px; color: #1f2937;">
+            <p style="margin-top: 25px; margin-bottom: 25px; color: #1f2937;">
                 This email is for your information regarding {{ $employee->name }}'s leave schedule.
             </p>
         </div>
