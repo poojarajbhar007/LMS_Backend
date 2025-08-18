@@ -16,7 +16,7 @@
             background-color: #f8f9fc;
             line-height: 1.6;
             color: #374151;
-            padding: 20px;
+            padding: 20px !important;
             -webkit-font-smoothing: antialiased;
             -moz-osx-font-smoothing: grayscale;
         }
@@ -65,7 +65,7 @@
         }
         
         .content {
-            padding: 25px;
+            padding: 25px !important;
             line-height: 1.6;
         }
         
