@@ -74,11 +74,11 @@
         }
         .detail-label {
             font-weight: 600;
-            color: #1f2937;
+            color: #374151;
             min-width: 100px;
         }
         .detail-value {
-            color: #ff0000;
+            color: #1f2937;
             font-weight: 200;
             flex: 1;
             text-align: right;
