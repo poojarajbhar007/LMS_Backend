@@ -197,16 +197,12 @@
             font-size: 16px;
             font-weight: 600;
             margin: 20px 0;
-            transition: all 0.3s ease;
-            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+            
             border: none;
             cursor: pointer;
         }
         
-        .login-button:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 16px rgba(79, 70, 229, 0.4);
-        }
+      
         
         .login-button:active {
             transform: translateY(0);
