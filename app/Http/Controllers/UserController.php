@@ -469,4 +469,4 @@ public function uploadProfilePicture(Request $request, $id)
             'details' => $e->getMessage()
         ], 500);
     }
-}
+}}
