@@ -15,6 +15,8 @@ use App\Http\Controllers\CompanyHolidayController;
 use App\Http\Controllers\PeopleOnLeaveController;
 use App\Http\Controllers\LeaveConfigController;
 use App\Http\Controllers\BulkEmployeeController;
+// use Illuminate\Support\Facades\Storage;
+// use Illuminate\Support\Str;
 
 Route::prefix('auth')->group(function () {
     Route::get('/redirect/google', [GoogleLoginController::class, 'redirect']);
@@ -174,3 +176,48 @@ Route::middleware('auth:sanctum')->post(
     '/admin/employees/profile-picture/{id}',
     [UserController::class, 'uploadProfilePicture']
 );
+
+// Route::get('/manual-s3-test', function() {
+//     try {
+//         $s3 = new \Aws\S3\S3Client([
+//             'version' => 'latest',
+//             'region' => env('AWS_DEFAULT_REGION'),
+//             'credentials' => [
+//                 'key' => env('AWS_ACCESS_KEY_ID'),
+//                 'secret' => env('AWS_SECRET_ACCESS_KEY'),
+//             ],
+//         ]);
+
+//         $bucket = env('AWS_BUCKET');
+//         $key = 'test/manual-test-' . time() . '.txt';
+//         $content = 'Manual test content';
+
+//         $result = $s3->putObject([
+//             'Bucket' => $bucket,
+//             'Key'    => $key,
+//             'Body'   => $content,
+//             'ContentType' => 'text/plain',
+//             // ❌ removed 'ACL' => 'public-read'
+//         ]);
+
+//         return response()->json([
+//             'success' => true,
+//             'object_url' => $result['ObjectURL'] ?? null,
+//             'etag' => $result['ETag'],
+//             'version_id' => $result['VersionId'] ?? null,
+//         ]);
+
+//     } catch (\Aws\Exception\AwsException $e) {
+//         return response()->json([
+//             'error' => 'AWS Error: ' . $e->getMessage(),
+//             'error_code' => $e->getAwsErrorCode(),
+//             'error_type' => $e->getAwsErrorType(),
+//             'status_code' => $e->getStatusCode(),
+//         ]);
+//     } catch (\Exception $e) {
+//         return response()->json([
+//             'error' => 'General Error: ' . $e->getMessage(),
+//             'error_type' => get_class($e),
+//         ]);
+//     }
+// });
