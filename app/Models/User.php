@@ -26,6 +26,8 @@ class User extends Authenticatable
         'work_location',
         'employee_id',
         'assigning_manager',
+        'profile_picture',
+        
     ];
 
     protected $hidden = [

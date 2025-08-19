@@ -11,6 +11,8 @@ use Illuminate\Validation\ValidationException;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Mail;
 use App\Mail\WelcomeEmployee;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class UserController extends Controller
 {
@@ -352,4 +354,55 @@ public function getAssigningManagers()
         'data' => $managers
     ]);
 }
+
+//profile picture upload
+
+
+public function uploadProfilePicture(Request $request)
+{
+    $user = Auth::user(); // logged-in user
+
+    // Validate that the request has an image file
+    $request->validate([
+        'profile_picture' => 'required|image|mimes:jpeg,png,jpg,gif|max:2048', // 2MB max
+    ]);
+
+    try {
+        // Remove old profile picture if exists
+        if ($user->profile_picture) {
+            $oldPath = str_replace(Storage::disk('s3')->url(''), '', $user->profile_picture);
+            if (Storage::disk('s3')->exists($oldPath)) {
+                Storage::disk('s3')->delete($oldPath);
+            }
+        }
+
+        // Generate new unique file name
+        $file = $request->file('profile_picture');
+        $filename = $user->id . '_' . Str::uuid() . '.' . $file->getClientOriginalExtension();
+
+        // Define S3 path
+        $path = "lms/profile_picture/{$user->id}/" . $filename;
+
+        // Upload to S3
+        Storage::disk('s3')->put($path, file_get_contents($file), 'public');
+
+        // Get full URL
+        $url = Storage::disk('s3')->url($path);
+
+        // Save to database
+        $user->profile_picture = $url;
+        $user->save();
+
+        return response()->json([
+            'message' => 'Profile picture updated successfully.',
+            'profile_picture' => $url
+        ]);
+    } catch (\Exception $e) {
+        return response()->json([
+            'error' => 'Failed to upload profile picture',
+            'details' => $e->getMessage()
+        ], 500);
+    }
+}
+
 }

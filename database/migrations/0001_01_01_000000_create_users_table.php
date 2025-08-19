@@ -37,7 +37,8 @@ return new class extends Migration
             $table->string('bloodgroup')->nullable();
             $table->text('address')->nullable();
             $table->string('work_location')->nullable();
-            $table->string('assigning_manager')->nullable(); // Optional field
+            $table->string('assigning_manager')->nullable();
+            $table->string('profile_picture')->nullable();  // Optional field
 
             $table->timestamps();
         });

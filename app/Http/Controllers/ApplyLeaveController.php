@@ -16,6 +16,9 @@ use Illuminate\Validation\Rule;
 use App\Models\User;
 use Illuminate\Support\Facades\Mail;
 use App\Mail\LeaveApplication;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+
 class ApplyLeaveController extends Controller
 {
     /**
@@ -314,6 +317,13 @@ class ApplyLeaveController extends Controller
                 'message' => 'No assigning manager found for your account'
             ], 400);
         }
+        $documentUrl = null;
+        if ($request->hasFile('document')) {
+            $file = $request->file('document');
+            $filename = 'leave_' . $userId . '_' . Str::uuid() . '.' . $file->getClientOriginalExtension();
+            $path = $file->storeAs('lms/leave_reason', $filename, 's3');
+            $documentUrl = Storage::disk('s3')->url($path);
+        }
 
         $leaveRequest = LeaveRequest::create([
             'user_id' => $userId,
@@ -326,7 +336,7 @@ class ApplyLeaveController extends Controller
             'session_1' => $request->session_1 ?? null,
             'session_2' => $request->session_2 ?? null,
             'cc' => $request->cc ? json_encode($request->cc) : null,
-            'document' => $request->document ?? null,
+            'document' => $documentUrl,
             'assigning_manager' => $assigningManager,
         ]);
 
