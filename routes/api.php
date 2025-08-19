@@ -164,13 +164,13 @@ Route::get('/assigning-managers', [UserController::class, 'getAssigningManagers'
 
 // Bulk upload of employees creation:
 
-// Route::middleware(['auth:sanctum'])->group(function () {
+Route::middleware(['auth:sanctum'])->group(function () {
     // Bulk create employees
     Route::post('/employees/bulk-create', [BulkEmployeeController::class, 'bulkCreateEmployees']);
-    
-    // Download employee template
-    Route::get('/employees/template', [BulkEmployeeController::class, 'downloadTemplate']);
-    
-    // Optional: Get bulk creation status (if you want to implement async processing)
-    Route::get('/employees/bulk-status/{jobId}', [BulkEmployeeController::class, 'getBulkCreationStatus']);
-// });
+ });
+Route::get('/employees/template', [BulkEmployeeController::class, 'downloadTemplate']);
+
+Route::middleware('auth:sanctum')->post(
+    '/user/profile-picture',
+    [UserController::class, 'uploadProfilePicture']
+);

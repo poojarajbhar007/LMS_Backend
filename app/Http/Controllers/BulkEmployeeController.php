@@ -26,12 +26,12 @@ class BulkEmployeeController extends Controller
      */
     public function bulkCreateEmployees(Request $request)
     {
-        // $authUser = Auth::user();
+        $authUser = Auth::user();
 
-        // // Allow only super-admin or admin to create employees
-        // if (!$authUser->hasAnyRole(['super-admin', 'admin'])) {
-        //     return response()->json(['error' => 'Unauthorized'], 403);
-        // }
+        // Allow only super-admin or admin to create employees
+        if (!$authUser->hasAnyRole(['super-admin', 'admin'])) {
+            return response()->json(['error' => 'Unauthorized'], 403);
+        }
 
         // Validate file upload
         $fileValidator = Validator::make($request->all(), [
