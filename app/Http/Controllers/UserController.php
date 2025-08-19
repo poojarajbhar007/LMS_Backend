@@ -355,143 +355,54 @@ public function getAssigningManagers()
     ]);
 }
 
-public function uploadProfilePicture(Request $request, $id)
+public function uploadProfilePicture(Request $request)
 {
-    $authUser = Auth::user();
-
-    // Allow only super-admin or admin to upload profile pictures for employees
-    if (!$authUser->hasAnyRole(['super-admin', 'admin'])) {
-        return response()->json(['error' => 'Unauthorized'], 403);
-    }
-
-    // Validate the request
     $request->validate([
-        'profile_picture' => 'required|image|mimes:jpeg,png,jpg,gif|max:2048', // 2MB max
+        'profile_picture' => 'required|image|max:2048', // 2MB
     ]);
 
+    $user = Auth::user();
+    $file = $request->file('profile_picture');
+
     try {
-        // Get the target user (employee) from URL parameter
-        $targetUser = User::find($id);
-        
-        if (!$targetUser) {
-            return response()->json(['error' => 'Employee not found'], 404);
-        }
-        
-        // Verify that the target user is an employee
-        if (!$targetUser->hasRole('employee')) {
-            return response()->json(['error' => 'Target user is not an employee'], 400);
+        // delete old picture if exists
+        if ($user->profile_picture) {
+            Storage::disk('s3')->delete($user->profile_picture);
         }
 
-        // Remove old profile picture if exists
-        if ($targetUser->profile_picture) {
-            try {
-                $s3BaseUrl = Storage::disk('s3')->url('');
-                
-                if (strpos($targetUser->profile_picture, $s3BaseUrl) === 0) {
-                    $oldPath = str_replace($s3BaseUrl, '', $targetUser->profile_picture);
-                    $oldPath = ltrim($oldPath, '/');
-                    
-                    if (!empty($oldPath) && Storage::disk('s3')->exists($oldPath)) {
-                        Storage::disk('s3')->delete($oldPath);
-                    }
-                }
-            } catch (\Exception $deleteException) {
-                \Log::warning('Failed to delete old profile picture: ' . $deleteException->getMessage());
-            }
+        // generate unique name
+        $filename = 'profile_pictures/' . $user->id . '_' . time() . '.' . $file->getClientOriginalExtension();
+
+        // ✅ putFileAs / put (no ACL, no public-read)
+        $path = Storage::disk('s3')->putFileAs(
+            'profile_pictures',
+            $file,
+            $user->id . '_' . time() . '.' . $file->getClientOriginalExtension()
+        );
+
+        if (!$path) {
+            throw new \Exception('S3 putFileAs failed');
         }
 
-        // Upload file to S3
-        $file = $request->file('profile_picture');
-        $filename = $targetUser->id . '_' . Str::uuid() . '.' . $file->getClientOriginalExtension();
-        $directory = 'lms/profile_picture/' . $targetUser->id;
-
-        // Method 1: Try putFileAs first
-        try {
-            $path = Storage::disk('s3')->putFileAs(
-                $directory,
-                $file,
-                $filename,
-                'public'
-            );
-
-            if (!$path) {
-                throw new \Exception('putFileAs returned false');
-            }
-
-            \Log::info('Upload successful with putFileAs', ['path' => $path]);
-            
-        } catch (\Exception $e1) {
-            \Log::warning('putFileAs failed, trying alternative method: ' . $e1->getMessage());
-            
-            // Method 2: Try put with file contents
-            try {
-                $fullPath = $directory . '/' . $filename;
-                $success = Storage::disk('s3')->put(
-                    $fullPath, 
-                    file_get_contents($file->getRealPath()), 
-                    'public'
-                );
-
-                if (!$success) {
-                    throw new \Exception('put method also failed');
-                }
-
-                $path = $fullPath;
-                \Log::info('Upload successful with put method', ['path' => $path]);
-                
-            } catch (\Exception $e2) {
-                \Log::error('Both upload methods failed', [
-                    'putFileAs_error' => $e1->getMessage(),
-                    'put_error' => $e2->getMessage(),
-                    'file_size' => $file->getSize(),
-                    'file_type' => $file->getMimeType(),
-                    'file_path' => $file->getRealPath()
-                ]);
-                throw new \Exception('Failed to upload to S3 using both methods');
-            }
-        }
-
-        // Verify the file was uploaded
-        if (!Storage::disk('s3')->exists($path)) {
-            throw new \Exception('File upload verification failed - file not found on S3');
-        }
-
-        // Get full URL
-        $url = Storage::disk('s3')->url($path);
-
-        // Save to database
-        $targetUser->profile_picture = $url;
-        $targetUser->save();
-
-        // Log successful upload
-        \Log::info('Profile picture uploaded successfully', [
-            'user_id' => $targetUser->id,
-            'employee_id' => $targetUser->employee_id,
-            's3_path' => $path,
-            'url' => $url,
-            'file_size' => $file->getSize()
-        ]);
+        // save path in DB (only key, not full URL)
+        $user->profile_picture = $path;
+        $user->save();
 
         return response()->json([
-            'message' => 'Profile picture updated successfully.',
-            'employee' => [
-                'id' => $targetUser->id,
-                'name' => $targetUser->name,
-                'employee_id' => $targetUser->employee_id,
-                'profile_picture' => $url
-            ]
+            'success' => true,
+            'path' => $path,
+            'url' => Storage::disk('s3')->url($path), // generates access URL
         ]);
 
     } catch (\Exception $e) {
         \Log::error('Profile picture upload failed', [
-            'user_id' => $id,
+            'user_id' => $user->id,
             'error' => $e->getMessage(),
-            'trace' => $e->getTraceAsString()
+            'trace' => $e->getTraceAsString(),
         ]);
-        
+
         return response()->json([
             'error' => 'Failed to upload profile picture',
-            'details' => $e->getMessage()
         ], 500);
     }
 }
