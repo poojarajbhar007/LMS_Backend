@@ -171,6 +171,6 @@ Route::middleware(['auth:sanctum'])->group(function () {
 Route::get('/employees/template', [BulkEmployeeController::class, 'downloadTemplate']);
 
 Route::middleware('auth:sanctum')->post(
-    '/user/profile-picture',
+    '/admin/employees/profile-picture/{id}',
     [UserController::class, 'uploadProfilePicture']
 );

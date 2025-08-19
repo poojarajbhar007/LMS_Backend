@@ -357,20 +357,36 @@ public function getAssigningManagers()
 
 //profile picture upload
 
-
-public function uploadProfilePicture(Request $request)
+public function uploadProfilePicture(Request $request, $id)
 {
-    $user = Auth::user(); // logged-in user
+    $authUser = Auth::user(); // logged-in user
 
-    // Validate that the request has an image file
+    // Allow only super-admin or admin to upload profile pictures for employees
+    if (!$authUser->hasAnyRole(['super-admin', 'admin'])) {
+        return response()->json(['error' => 'Unauthorized'], 403);
+    }
+
+    // Validate the request (no need for user_id since it's in the URL)
     $request->validate([
         'profile_picture' => 'required|image|mimes:jpeg,png,jpg,gif|max:2048', // 2MB max
     ]);
 
     try {
+        // Get the target user (employee) from URL parameter
+        $targetUser = User::find($id);
+        
+        if (!$targetUser) {
+            return response()->json(['error' => 'Employee not found'], 404);
+        }
+        
+        // Verify that the target user is an employee
+        if (!$targetUser->hasRole('employee')) {
+            return response()->json(['error' => 'Target user is not an employee'], 400);
+        }
+
         // Remove old profile picture if exists
-        if ($user->profile_picture) {
-            $oldPath = str_replace(Storage::disk('s3')->url(''), '', $user->profile_picture);
+        if ($targetUser->profile_picture) {
+            $oldPath = str_replace(Storage::disk('s3')->url(''), '', $targetUser->profile_picture);
             if (Storage::disk('s3')->exists($oldPath)) {
                 Storage::disk('s3')->delete($oldPath);
             }
@@ -378,10 +394,10 @@ public function uploadProfilePicture(Request $request)
 
         // Generate new unique file name
         $file = $request->file('profile_picture');
-        $filename = $user->id . '_' . Str::uuid() . '.' . $file->getClientOriginalExtension();
+        $filename = $targetUser->id . '_' . Str::uuid() . '.' . $file->getClientOriginalExtension();
 
         // Define S3 path
-        $path = "lms/profile_picture/{$user->id}/" . $filename;
+        $path = "lms/profile_picture/{$targetUser->id}/" . $filename;
 
         // Upload to S3
         Storage::disk('s3')->put($path, file_get_contents($file), 'public');
@@ -390,12 +406,17 @@ public function uploadProfilePicture(Request $request)
         $url = Storage::disk('s3')->url($path);
 
         // Save to database
-        $user->profile_picture = $url;
-        $user->save();
+        $targetUser->profile_picture = $url;
+        $targetUser->save();
 
         return response()->json([
             'message' => 'Profile picture updated successfully.',
-            'profile_picture' => $url
+            'employee' => [
+                'id' => $targetUser->id,
+                'name' => $targetUser->name,
+                'employee_id' => $targetUser->employee_id,
+                'profile_picture' => $url
+            ]
         ]);
     } catch (\Exception $e) {
         return response()->json([
@@ -403,6 +424,4 @@ public function uploadProfilePicture(Request $request)
             'details' => $e->getMessage()
         ], 500);
     }
-}
-
-}
+}}
