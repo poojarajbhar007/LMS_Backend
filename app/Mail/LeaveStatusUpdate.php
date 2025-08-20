@@ -28,7 +28,7 @@ class LeaveStatusUpdate extends Mailable
      */
     public function build()
     {
-        return $this->subject("Leave {$this->leave->status} - {$this->leave->leaveType->name} Request")
+        return $this->subject("{$this->leave->leaveType->name} Request")
                     ->markdown('emails.leave_status_update');
     }
 }
