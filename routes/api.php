@@ -170,8 +170,9 @@ Route::middleware(['auth:sanctum'])->group(function () {
     // Bulk create employees
     Route::post('/employees/bulk-create', [BulkEmployeeController::class, 'bulkCreateEmployees']);
  });
-Route::get('/employees/template', [BulkEmployeeController::class, 'downloadTemplate']);
-
+// Route::get('/employees/template', [BulkEmployeeController::class, 'downloadTemplate']);
+//testing
+Route::post('/employees/bulk-create', [BulkEmployeeController::class, 'bulkCreateEmployees']);
 Route::middleware('auth:sanctum')->post(
     '/admin/employees/profile-picture/{id}',
     [UserController::class, 'uploadProfilePicture']

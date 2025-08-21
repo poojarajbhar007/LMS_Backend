@@ -23,7 +23,7 @@ class LeaveManagementController extends Controller
             'policy_name' => 'required|string|unique:leave_policies,policy_name',
             'description'=> 'nullable|string|max:500',
             'config' => 'required|array',
-            'applicable_leave_types' => 'required|array', // Array of leave type codes
+            'applicable_leave_types' => 'nullable|array', // Array of leave type codes
             'applicable_leave_types.*' => 'string|exists:leave_types,code', // Each must be valid leave type code
             'enabled' => 'boolean'
         ]);
