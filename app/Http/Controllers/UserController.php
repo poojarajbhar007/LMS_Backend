@@ -20,10 +20,10 @@ class UserController extends Controller
 {
     $authUser = Auth::user();
 
-    // Allow only super-admin or admin to create employees
+    /* Allow only super-admin or admin to create employees
     if (!$authUser->hasAnyRole(['super-admin', 'admin'])) {
         return response()->json(['error' => 'Unauthorized'], 403);
-    }
+    }*/
 
     // Validate input with custom email domain validation
     try {
@@ -206,13 +206,36 @@ class UserController extends Controller
     /**
  * Update an employee's details.
  */
+
+public function updateEmployeeStatus($id,$status)
+{
+    // $authUser = Auth::user();
+
+    // if (!$authUser->hasAnyRole(['super-admin', 'admin'])) {
+    //     return response()->json(['error' => 'Unauthorized'], 403);
+    // }
+    $employee = User::find($id);
+
+    if (!$employee || !$employee->hasRole('employee')) {
+        return response()->json(['error' => 'Employee not found.'], 404);
+    }
+
+    $employee->status = (int)$status === 1 ? 'active' : 'inactive';
+    $employee->save();
+
+    return response()->json([
+        'message' => 'Employee status updated successfully.',
+        'data' => $employee
+    ]);
+}
+
 public function updateEmployee(Request $request, $id)
 {
-    $authUser = Auth::user();
+    // $authUser = Auth::user();
 
-    if (!$authUser->hasAnyRole(['super-admin', 'admin'])) {
-        return response()->json(['error' => 'Unauthorized'], 403);
-    }
+    // if (!$authUser->hasAnyRole(['super-admin', 'admin'])) {
+    //     return response()->json(['error' => 'Unauthorized'], 403);
+    // }
 
     $employee = User::find($id);
 
@@ -284,11 +307,11 @@ public function updateEmployee(Request $request, $id)
  */
 public function deleteEmployee($id)
 {
-    $authUser = Auth::user();
+    // $authUser = Auth::user();
 
-    if (!$authUser->hasAnyRole(['super-admin', 'admin'])) {
-        return response()->json(['error' => 'Unauthorized'], 403);
-    }
+    // if (!$authUser->hasAnyRole(['super-admin', 'admin'])) {
+    //     return response()->json(['error' => 'Unauthorized'], 403);
+    // }
 
     $employee = User::find($id);
 
@@ -308,7 +331,7 @@ public function getEmployeeByEmployeeId($employeeId)
     $employee = User::where('employee_id', $employeeId)->first();
  
     if (!$employee) {
-        return response()->json(['error' => 'Employee not found.'], 404);
+        return response()->json(['error' => 'Employee not found. Error'], 404);
     }
  
     return response()->json([
@@ -317,27 +340,7 @@ public function getEmployeeByEmployeeId($employeeId)
     ]);
 
 }
-public function updateEmployeeStatus($id,$status)
-{
-    $authUser = Auth::user();
- 
-    if (!$authUser->hasAnyRole(['super-admin', 'admin'])) {
-        return response()->json(['error' => 'Unauthorized'], 403);
-    }
-    $employee = User::find($id);
- 
-    if (!$employee || !$employee->hasRole('employee')) {
-        return response()->json(['error' => 'Employee not found.'], 404);
-    }
- 
-    $employee->status = (int)$status === 1 ? 'active' : 'inactive';
-    $employee->save();
- 
-    return response()->json([
-        'message' => 'Employee status updated successfully.',
-        'data' => $employee
-    ]);
-}
+
 
 //List all assigning managers
 public function getAssigningManagers()

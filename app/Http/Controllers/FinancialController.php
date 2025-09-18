@@ -57,7 +57,7 @@ class FinancialController extends Controller
             return response()->json([
                 'message' => 'Error creating financial record',
                 'error' => $e->getMessage()
-            ], 500);
+            ], 422);
         }
     }
 
@@ -108,7 +108,7 @@ class FinancialController extends Controller
             return response()->json([
                 'message' => 'Error updating financial record',
                 'error' => $e->getMessage()
-            ], 500);
+            ], 422);
         }
     }
 
@@ -138,7 +138,7 @@ class FinancialController extends Controller
             return response()->json([
                 'message' => 'Error deleting financial record',
                 'error' => $e->getMessage()
-            ], 500);
+            ], 422);
         }
     }
 
@@ -169,7 +169,7 @@ class FinancialController extends Controller
             return response()->json([
                 'message' => 'Error fetching financial record',
                 'error' => $e->getMessage()
-            ], 500);
+            ], 404);
         }
     }
 }

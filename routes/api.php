@@ -35,22 +35,31 @@ Route::middleware(['auth:sanctum'])->group(function () {
 
 Route::get('/user-reports', [UserReportController::class, 'index']);  // For admin
 Route::post('/user-reports', [UserReportController::class, 'store']); // For user submission
-Route::middleware('auth:sanctum')->group(function () {
+
+Route::post('/employees', [UserController::class, 'createEmployee']);
+Route::get('/employees', [UserController::class, 'getEmployees']);
+Route::get('/employees/getEmployeeByEmployeeId/{id}', [UserController::class, 'getEmployeeByEmployeeId']);
+Route::put('/employees/{id}', [UserController::class, 'updateEmployee']);
+Route::put('/employees/updateEmployeeStatus/{id}/status/{status}', [UserController::class, 'updateEmployeeStatus']);
+Route::delete('/employees/{id}', [UserController::class, 'deleteEmployee']);
+/*Route::middleware('auth:sanctum')->group(function () {
     Route::post('/employees', [UserController::class, 'createEmployee']);
     Route::get('/employees', [UserController::class, 'getEmployees']);
     Route::put('/employees/{id}', [UserController::class, 'updateEmployee']);
     Route::delete('/employees/{id}', [UserController::class, 'deleteEmployee']);
-    Route::get('/employees/getEmployeeByEmployeeId/{employeeId}', [UserController::class, 'getEmployeeByEmployeeId']);
-    Route::put('/employees/updateEmployeeStatus/{id}/status/{status}', [UserController::class, 'updateEmployeeStatus']);
-});
+});*/
 
+Route::get('/financials', [FinancialController::class, 'show']);
+Route::post('/financials', [FinancialController::class, 'store']);
+Route::put('/financials', [FinancialController::class, 'update']);
+Route::delete('/financials', [FinancialController::class, 'destroy']);
 
-Route::middleware('auth:sanctum')->group(function () {
+/*Route::middleware('auth:sanctum')->group(function () {
     Route::get('/financials', [FinancialController::class, 'show']);
     Route::post('/financials', [FinancialController::class, 'store']);
     Route::put('/financials', [FinancialController::class, 'update']);
     Route::delete('/financials', [FinancialController::class, 'destroy']);
-});
+});*/
 Route::get('/view-logs', function() {
     $logFile = storage_path('logs/laravel.log');
     
@@ -166,10 +175,10 @@ Route::get('/assigning-managers', [UserController::class, 'getAssigningManagers'
 
 // Bulk upload of employees creation:
 
-Route::middleware(['auth:sanctum'])->group(function () {
-    // Bulk create employees
-    Route::post('/employees/bulk-create', [BulkEmployeeController::class, 'bulkCreateEmployees']);
- });
+// Route::middleware(['auth:sanctum'])->group(function () {
+//     // Bulk create employees
+//     Route::post('/employees/bulk-create', [BulkEmployeeController::class, 'bulkCreateEmployees']);
+//  });
 // Route::get('/employees/template', [BulkEmployeeController::class, 'downloadTemplate']);
 //testing
 Route::post('/employees/bulk-create', [BulkEmployeeController::class, 'bulkCreateEmployees']);

@@ -1,14 +1,13 @@
-<?php
+<?php 
 
 namespace App\Http\Controllers;
 
-use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
-use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
+use Illuminate\Support\Facades\Mail;
+use App\Mail\WelcomeEmployee;
 use App\Models\User;
 use App\Models\Role;
 use App\Models\LeaveType;
@@ -24,15 +23,16 @@ class BulkEmployeeController extends Controller
      */
     public function bulkCreateEmployees(Request $request)
     {
-        $authUser = Auth::user();
+        // $authUser = Auth::user();
 
-        // Allow only super-admin or admin to create employees
-        if (!$authUser->hasAnyRole(['super-admin', 'admin'])) {
-            return response()->json(['error' => 'Unauthorized'], 403);
-        }
+        // // Allow only super-admin or admin to create employees
+        // if (!$authUser->hasAnyRole(['super-admin', 'admin'])) {
+        //     return response()->json(['error' => 'Unauthorized'], 403);
+        // }
 
         // Validate file upload
         $fileValidator = Validator::make($request->all(), [
+            'file' => 'required|file|mimes:csv,txt,xlsx|max:10240',
             'file' => 'required|file|mimes:csv,txt,xlsx|max:10240',
         ]);
 
@@ -44,7 +44,6 @@ class BulkEmployeeController extends Controller
         }
 
         try {
-            // Parse the file data
             $employees = $this->parseEmployeeFile($request->file('file'));
             
             if (empty($employees)) {
@@ -54,7 +53,6 @@ class BulkEmployeeController extends Controller
                 ], 422);
             }
 
-            // Validate all employee data
             $validationResults = $this->validateEmployeesData($employees);
             
             if (!empty($validationResults['errors'])) {
@@ -69,7 +67,6 @@ class BulkEmployeeController extends Controller
                 ], 422);
             }
 
-            // Create employees in transaction
             $results = $this->createEmployeesInBatch($validationResults['valid']);
 
             $responseData = [
@@ -104,7 +101,7 @@ class BulkEmployeeController extends Controller
     }
 
     /**
-     * Parse employee data from uploaded file
+     * Parse uploaded file
      */
     private function parseEmployeeFile($file)
     {
@@ -175,9 +172,6 @@ class BulkEmployeeController extends Controller
         return $employees;
     }
 
-    /**
-     * Parse CSV file manually
-     */
     private function parseCsvFile($file)
     {
         $employees = [];
@@ -223,12 +217,11 @@ class BulkEmployeeController extends Controller
             }
             throw new \Exception('Failed to parse CSV file: ' . $e->getMessage());
         }
-
         return $employees;
     }
 
     /**
-     * Validate all employee data
+     * Validate all employee rows
      */
     private function validateEmployeesData($employees)
     {
@@ -307,7 +300,7 @@ class BulkEmployeeController extends Controller
         ];
         
         $cleanData = [];
-        
+
         foreach ($expectedHeaders as $header) {
             $cleanData[$header] = isset($data[$header]) ? trim($data[$header]) : '';
         }
@@ -492,7 +485,7 @@ class BulkEmployeeController extends Controller
     }
 
     /**
-     * Create a single employee (extracted from your original method)
+     * Create one employee (same as UserController::createEmployee logic)
      */
     private function createSingleEmployee($validated)
     {
@@ -617,7 +610,7 @@ class BulkEmployeeController extends Controller
     }
 
     /**
-     * Download employee template
+     * Download template
      */
     public function downloadTemplate()
     {

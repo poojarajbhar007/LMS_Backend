@@ -39,32 +39,20 @@ class GoogleLoginController extends Controller
 
         $roleNames = $roles->pluck('name')->toArray();
 
-        if ($roles->count() === 1) {
+        if ($roles->count() === 1 && $role === 'employee') {
             Auth::login($user);
 
             $role = $roleNames[0];
             $token = $user->createToken($role . '-token')->plainTextToken;
             $userName = urlencode($user->name);
-
-            // Redirect based on role
-            if ($role === 'employee') {
-                return redirect()->away(
-                    'https://front-lms.acelucid.com/employee-dashboard' .
-                    '?token=' . $token .
-                    '&role=' . $role .
-                    '&roles=' . urlencode(json_encode($roleNames)) .
-                    '&user=' . $userName
-                );
-            } else {
-                // Default to admin dashboard for other roles
-                return redirect()->away(
-                    'https://front-lms.acelucid.com/dashboard' .
-                    '?token=' . $token .
-                    '&role=' . $role .
-                    '&roles=' . urlencode(json_encode($roleNames)) .
-                    '&user=' . $userName
-                );
-            }
+            return redirect()->away(
+                'https://front-lms.acelucid.com/employee-dashboard' .
+                '?token=' . $token .
+                '&role=' . $role .
+                '&roles=' . urlencode(json_encode($roleNames)) .
+                '&user=' . $userName
+            );
+           
         }
         
         // 👥 Multiple roles — redirect to role selection page
@@ -81,7 +69,7 @@ class GoogleLoginController extends Controller
         ], now()->addMinutes(10));
 
         return redirect()->away(
-            'https://front-lms.acelucid.com/choose-role' .
+            'http://localhost:4200/choose-role'.
             '?session_token=' . $sessionToken .
             '&roles=' . urlencode(json_encode($roleNames)).'&user=' . urlencode($user->name)
         );
